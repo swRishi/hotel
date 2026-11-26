@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mansarovar Hotel</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #1d2939;
+      }
+      h1 {
+        color: #1f4e79;
+      }
+      section {
+        background: #f5f7fa;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+      }
+      input,
+      textarea {
+        display: block;
+        width: 100%;
+        margin: 0.4rem 0;
+        padding: 0.5rem;
+        font: inherit;
+        box-sizing: border-box;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        background: #1f4e79;
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .del {
+        background: #b42318;
+        margin-left: 0.5rem;
+      }
+      li {
+        margin: 0.4rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mansarovar Hotel</h1>
+
+    <section>
+      <h2>Contact us</h2>
+      <input id="cName" placeholder="Your name" />
+      <input id="cEmail" placeholder="Your email" />
+      <textarea id="cMsg" placeholder="Your message" rows="3"></textarea>
+      <button onclick="sendContact()">Send</button>
+      <p id="cStatus"></p>
+    </section>
+
+    <section>
+      <h2>Subscribe to offers</h2>
+      <input id="sEmail" placeholder="Your email" />
+      <button onclick="subscribe()">Subscribe</button>
+      <p id="sStatus"></p>
+    </section>
+
+    <section>
+      <h2>Messages (admin)</h2>
+      <ul id="contacts"></ul>
+    </section>
+
+    <section>
+      <h2>Subscribers (admin)</h2>
+      <ul id="subscribers"></ul>
+    </section>
+
+    <script>
+      async function sendContact() {
+        const body = {
+          name: cName.value,
+          email: cEmail.value,
+          message: cMsg.value,
+        };
+        await fetch("/api/contacts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        cStatus.textContent = "Thank you! We will reply soon.";
+        cName.value = cEmail.value = cMsg.value = "";
+        loadAll();
+      }
+
+      async function subscribe() {
+        const res = await fetch("/api/subscribers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: sEmail.value }),
+        });
+        const data = await res.json();
+        sStatus.textContent = res.ok ? "Subscribed!" : data.error;
+        sEmail.value = "";
+        loadAll();
+      }
+
+      async function removeItem(type, id) {
+        await fetch(`/api/${type}/${id}`, { method: "DELETE" });
+        loadAll();
+      }
+
+      async function loadAll() {
+        const contacts = await (await fetch("/api/contacts")).json();
+        contactsList.innerHTML = contacts
+          .map(
+            (c) =>
+              `<li><b>${c.name}</b> (${c.email}): ${c.message}
+       <button class="del" onclick="removeItem('contacts','${c._id}')">Delete</button></li>`,
+          )
+          .join("");
+
+        const subs = await (await fetch("/api/subscribers")).json();
+        subscribers.innerHTML = subs
+          .map(
+            (s) =>
+              `<li>${s.email}
+       <button class="del" onclick="removeItem('subscribers','${s._id}')">Delete</button></li>`,
+          )
+          .join("");
+      }
+
+      loadAll();
+    </script>
+  </body>
+</html>
