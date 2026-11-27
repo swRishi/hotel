@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mansarovar Guest House | Chhedagad, Jajarkot</title>
+    <meta
+      name="description"
+      content="A peaceful riverside guest house in Chhedagad-12, Managhat, Jajarkot. Rooms, Nepali meals, Wi-Fi, CCTV security, seminar hall, campfire, and river fishing."
+    />
+    <meta name="theme-color" content="#0f1a2e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav">
+        <a href="#top" class="brand">Mansarovar<span>.</span></a>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mainNav"
+        >
+          &#9776;
+        </button>
+        <nav class="nav-links" id="mainNav">
+          <a href="#rooms">Rooms</a>
+          <a href="#facilities">Facilities</a>
+          <a href="#activities">Activities</a>
+          <a href="#dining">Dining</a>
+          <a href="#location">Location</a>
+          <a href="#contact">Contact</a>
+          <a href="#book" class="nav-cta">Book Now</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <span class="eyebrow"
+          >Chhedagad-12, Managhat &middot; Jajarkot &middot; Karnali
+          Province</span
+        >
+        <h1>Mansarovar Guest House</h1>
+        <p class="lead">
+          A peaceful riverside stay in the heart of Chhedagad. Comfortable
+          rooms, warm Nepali hospitality, and everything you need for a short
+          break or a longer holiday.
+        </p>
+        <div class="hero-actions">
+          <a href="#book" class="btn btn-gold">Book Your Stay</a>
+          <a href="tel:+9779868299553" class="btn btn-outline">Call Now</a>
+        </div>
+        <div class="phones" data-phones></div>
+      </div>
+    </section>
+
+    <section class="strip-wrap">
+      <div class="container strip">
+        <div><strong>5</strong><span>Rooms</span></div>
+        <div><strong>Riverside</strong><span>Views and fresh air</span></div>
+        <div>
+          <strong>Wi-Fi &amp; CCTV</strong><span>Comfort and security</span>
+        </div>
+        <div>
+          <strong>Town Centre</strong><span>Close to municipality</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rooms">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Accommodation</span>
+          <h2>Our Rooms</h2>
+          <p>
+            Five rooms, each with a clean shared bathroom, Wi-Fi, and CCTV
+            security.
+          </p>
+        </div>
+        <div class="grid" id="roomsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="facilities">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Facilities</span>
+          <h2>Everything You Need</h2>
+        </div>
+        <div class="grid" id="facilitiesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="activities">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Experiences</span>
+          <h2>Things to Do</h2>
+          <p>
+            Campfires, river fishing, swimming, and quiet days by the water.
+          </p>
+        </div>
+        <div class="grid" id="activitiesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="dining">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Dining</span>
+          <h2>Nepali Meals, Cooked Fresh</h2>
+          <p>
+            Traditional dal bhat, local chicken, and river fish, prepared
+            hygienically with fresh ingredients.
+          </p>
+        </div>
+        <div class="menu-tabs" id="menuTabs"></div>
+        <ul class="menu-list" id="menuList"></ul>
+        <p class="note">
+          Prices may change. Call us to confirm today's menu and to order packed
+          food to take home.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="shop">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Shop</span>
+          <h2>Shop On Site</h2>
+          <p id="shopText"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="location">
+      <div class="container location">
+        <div class="location-info">
+          <span class="eyebrow">Find Us</span>
+          <h2>Visit Mansarovar</h2>
+          <p data-address></p>
+          <p>
+            Located in the municipality centre, perfect for official visits,
+            short holidays, and long stays.
+          </p>
+          <div class="phones" data-phones></div>
+        </div>
+        <div class="location-box">
+          <h3>Get Directions</h3>
+          <p>
+            Open the location in Google Maps and find the easiest route to the
+            guest house.
+          </p>
+          <a href="#" data-maps target="_blank" rel="noopener"
+            >Open in Google Maps &rarr;</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="book">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Reservations</span>
+          <h2>Book Your Stay</h2>
+          <p>
+            Send your dates and details. We will call you on your number to
+            confirm.
+          </p>
+        </div>
+        <form class="form" id="bookingForm" novalidate>
+          <div class="form-grid">
+            <label class="field"
+              ><span>Full name</span
+              ><input name="name" required maxlength="100" autocomplete="name"
+            /></label>
+            <label class="field"
+              ><span>Phone number</span
+              ><input
+                name="phone"
+                type="tel"
+                required
+                maxlength="20"
+                autocomplete="tel"
+            /></label>
+            <label class="field"
+              ><span>Email (optional)</span
+              ><input
+                name="email"
+                type="email"
+                maxlength="254"
+                autocomplete="email"
+            /></label>
+            <label class="field"
+              ><span>Number of guests</span
+              ><input
+                name="guests"
+                type="number"
+                min="1"
+                max="30"
+                value="2"
+                required
+            /></label>
+            <label class="field"
+              ><span>Check-in date</span
+              ><input name="checkIn" type="date" required
+            /></label>
+            <label class="field"
+              ><span>Check-out date</span
+              ><input name="checkOut" type="date" required
+            /></label>
+            <label class="field"
+              ><span>Rooms needed</span
+              ><select name="rooms" id="roomSelect" required></select
+            ></label>
+            <label class="field"
+              ><span>Purpose of visit</span
+              ><select name="purpose" id="purposeSelect" required></select
+            ></label>
+            <label class="field full"
+              ><span>Notes or special requests</span
+              ><textarea
+                name="message"
+                rows="3"
+                maxlength="1000"
+                placeholder="Food preferences, arrival time, or anything else"
+              ></textarea>
+            </label>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label
+              >Website <input name="website" tabindex="-1" autocomplete="off"
+            /></label>
+          </div>
+          <button class="btn btn-gold" type="submit">Request Booking</button>
+          <p class="form-status" id="bookingStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section alt" id="contact">
+      <div class="container split">
+        <form class="form" id="contactForm" novalidate>
+          <h3>Contact Us</h3>
+          <p class="muted">
+            Questions about rooms, food, or your visit? Send us a message.
+          </p>
+          <div class="form-grid">
+            <label class="field"
+              ><span>Your name</span
+              ><input name="name" required maxlength="100" autocomplete="name"
+            /></label>
+            <label class="field"
+              ><span>Email</span
+              ><input
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+            /></label>
+            <label class="field"
+              ><span>Phone (optional)</span
+              ><input name="phone" type="tel" maxlength="20" autocomplete="tel"
+            /></label>
+            <label class="field"
+              ><span>Subject</span><input name="subject" maxlength="150"
+            /></label>
+            <label class="field full"
+              ><span>Message</span
+              ><textarea
+                name="message"
+                rows="5"
+                required
+                maxlength="2000"
+              ></textarea>
+            </label>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label
+              >Website <input name="website" tabindex="-1" autocomplete="off"
+            /></label>
+          </div>
+          <button class="btn btn-gold" type="submit">Send Message</button>
+          <p class="form-status" id="contactStatus" role="status"></p>
+        </form>
+
+        <form class="form" id="subForm" novalidate>
+          <h3>Special Offers</h3>
+          <p class="muted">
+            Get news about seasonal discounts, festivals, and events at the
+            guest house.
+          </p>
+          <label class="field"
+            ><span>Email address</span
+            ><input
+              name="email"
+              type="email"
+              required
+              maxlength="254"
+              autocomplete="email"
+          /></label>
+          <div class="hp" aria-hidden="true">
+            <label
+              >Website <input name="website" tabindex="-1" autocomplete="off"
+            /></label>
+          </div>
+          <button class="btn btn-gold" type="submit">Subscribe</button>
+          <p class="form-status" id="subStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        <a href="#top" class="brand">Mansarovar<span>.</span></a>
+        <p data-address></p>
+        <div class="phones" data-phones></div>
+        <p>
+          &copy; <span id="year"></span> Mansarovar Guest House. All rights
+          reserved.
+        </p>
+      </div>
+    </footer>
+
+    <div class="mobile-call">
+      <a href="tel:+9779868299553">Call to Book</a>
+    </div>
+
+    <script src="/js/main.js" type="module"></script>
+  </body>
+</html>
