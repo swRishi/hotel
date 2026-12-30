@@ -16,6 +16,10 @@ export const SITE = {
   email: "guesthousemansarovar@gmail.com",
   facebook: "https://www.facebook.com/MansarovarGuestHouseNepal",
   instagram: "https://www.instagram.com/mansarovarguesthouse/",
+  proprietor: "Prem Khatri",
+  // Shown on the Business details page once filled in, for example "123456789"
+  pan: "609104444",
+  registration: null,
   address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Mansarovar+Guest+House+Chhedagad+Jajarkot",
@@ -85,6 +89,7 @@ export const SITE = {
     },
   ],
 
+  // Alcohol is left out on purpose: Nepal restricts advertising it. See docs/LEGAL.md
   menu: [
     {
       category: "Khana Sets",
@@ -148,15 +153,6 @@ export const SITE = {
         { name: "Red Bull", price: null },
         { name: "Xtreme", price: null },
         { name: "Frooti", price: null },
-      ],
-    },
-    {
-      category: "Beer, Wine and Spirits",
-      items: [
-        { name: "Beer", price: null },
-        { name: "Wine", price: null },
-        { name: "Vodka", price: null },
-        { name: "Rum", price: null },
       ],
     },
   ],

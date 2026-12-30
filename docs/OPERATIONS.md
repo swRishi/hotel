@@ -22,6 +22,8 @@ Once a year, delete messages and old bookings you no longer need from the staff 
 | Problem | Check |
 |---|---|
 | Booking form says it cannot connect | Open `/api/health`. If `ok` is false, check `MONGO_URI` and that MongoDB Atlas allows Render's addresses |
-| Staff panel login fails, or password forgotten | In Render, open Environment and set `ADMIN_SIGNUP_CODE` (12+ characters). On `/admin/`, choose "Create an account or reset your password". Remove the code afterwards to switch sign-up off. Too many tries blocks login for 15 minutes |
+| Staff panel login fails, or password forgotten | In Render, open Environment, set `ADMIN_EMAIL` and a new `ADMIN_PASSWORD` (12+ characters) and save. Log in after the restart, then remove both. Too many tries blocks login for 15 minutes |
+| Lost the phone with the 2-step login app | The same steps as a forgotten password. Setting a new `ADMIN_PASSWORD` also turns 2-step login off |
+| Chat gives only basic answers | Check `GEMINI_API_KEY` in Render. The free plan has a daily limit, and visitors in Europe get basic answers on purpose, because Google's free plan may not serve them |
 | No email alerts | All three of `RESEND_API_KEY`, `EMAIL_FROM` and `NOTIFY_EMAIL` must be set. Errors show in Render's logs |
 | Site slow after a quiet time | Render's free plan was asleep. See DEPLOYMENT.md |

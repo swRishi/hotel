@@ -106,9 +106,69 @@ if ($("[data-room-price], #homeMenu, #fullMenu")) {
     .catch(() => {}); // the page already shows the menu from content.js
 }
 
+// ---------- Chat ----------
+const chatPanel = $("#chat");
+let toggleChat = null;
+$(".chat-float").hidden = false;
+$$(".chat-open").forEach((button) => button.addEventListener("click", async () => {
+  if (toggleChat) return toggleChat(chatPanel.hidden);
+  button.disabled = true;
+  try {
+    const [{ openChat }, saved] = await Promise.all([
+      import(`/assets/chat.js${new URL(import.meta.url).search}`),
+      fetch(`${API}/api/site`, { signal: AbortSignal.timeout(4000) }).then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
+    ]);
+    const { phone, rooms, address } = chatPanel.dataset;
+    toggleChat = openChat({
+      api: API, panel: chatPanel, button,
+      site: { phone, rooms, address, currency: saved.currency, roomPrice: saved.roomPrice, menu: saved.menu?.map((m) => m.category.toLowerCase()) || ["khana sets", "snacks", "momo", "tea"] },
+    });
+  } finally {
+    button.disabled = false;
+  }
+}));
+
 // Start the backend as soon as someone goes for a booking link
 $$('a[href="/booking/"]').forEach((link) =>
   link.addEventListener("pointerdown", () => { isReady(); }, { once: true }));
+
+// ---------- Booking slip ----------
+const niceDate = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const nightsBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+const count = (n, word) => `${n} ${word}${Number(n) === 1 ? "" : "s"}`;
+
+// "Confirmed" appears only when staff have confirmed the stay in the admin panel
+const SLIP = {
+  pending: { title: "Booking request received", text: "Dhanyabad! We will call you soon to confirm your room.", step: 1 },
+  confirmed: { title: "Booking confirmed", text: "Your room is ready for these dates. We look forward to welcoming you!", step: 3 },
+  completed: { title: "Thank you for staying with us", text: "We hope to welcome you again soon.", step: 3 },
+  cancelled: { title: "Booking cancelled", text: "If this is a surprise, please call us and we will help.", step: 0 },
+};
+
+function bookingSlip(b) {
+  const { title, text, step } = SLIP[b.status];
+  const facts = [
+    ["Name", b.name],
+    ["Check-in", niceDate(b.checkIn)],
+    ["Check-out", niceDate(b.checkOut)],
+    ["Stay", count(nightsBetween(b.checkIn, b.checkOut), "night")],
+    ["Guests", b.guests],
+    ["Rooms", b.rooms],
+  ].filter(([, value]) => value);
+  const slip = node("article", `slip slip-${b.status}`,
+    node("header", "slip-top", node("span", "slip-mark"), node("h2", "", title), node("p", "", text)),
+    node("p", "slip-ref", node("span", "", "Booking reference"), node("strong", "", b.reference)),
+    node("dl", "slip-facts", ...facts.map(([k, v]) => node("div", "", node("dt", "", k), node("dd", "", String(v))))));
+  if (step) {
+    slip.append(node("ol", "slip-steps", ...["Request received", "We call you", "Stay confirmed"].map((label, i) => {
+      const li = node("li", i < step ? "is-done" : "", label);
+      li.append(node("span", "sr", i < step ? " (done)" : " (next)"));
+      return li;
+    })));
+  }
+  return slip;
+}
 
 // ---------- Booking ----------
 const DRAFT = "mg-booking-draft";
@@ -166,10 +226,37 @@ function setupBooking(form) {
     f.checkOut.min = addDays(f.checkIn.value || isoToday(), 1);
   };
   limitDates();
+
+  // The summary beside the form follows what the guest chooses
+  function showSummary() {
+    const from = f.checkIn.value;
+    const to = f.checkOut.value;
+    const nights = from && to && to > from ? nightsBetween(from, to) : 0;
+    const rows = [
+      ["Check-in", from ? niceDate(from) : "Choose a date"],
+      ["Check-out", to ? niceDate(to) : "Choose a date"],
+      ["Stay", nights ? count(nights, "night") : "-"],
+      ["Guests and rooms", `${count(f.guests.value || 0, "guest")}, ${count(f.rooms.value, "room")}`],
+    ];
+    if (nights && saved.price) rows.push(["Room total", `${saved.price.currency} ${(saved.price.room * nights * f.rooms.value).toLocaleString("en-IN")}`]);
+    $("#summary").replaceChildren(...rows.map(([k, v]) => node("div", "", node("dt", "", k), node("dd", "", v))));
+  }
+  fetch(`${API}/api/site`).then((res) => res.json()).then(({ currency, roomPrice }) => {
+    if (roomPrice != null) { saved.price = { currency, room: roomPrice }; showSummary(); }
+  }).catch(() => {});
+
   f.checkIn.addEventListener("change", () => {
     limitDates();
     if (f.checkOut.value && f.checkOut.value <= f.checkIn.value) f.checkOut.value = "";
   });
+  form.addEventListener("input", showSummary);
+  form.addEventListener("change", showSummary);
+  $$("[data-step]", form).forEach((b) => b.addEventListener("click", () => {
+    const value = Number(f.guests.value) + Number(b.dataset.step);
+    f.guests.value = Math.min(30, Math.max(1, value || 1));
+    f.guests.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
+  showSummary();
   form.addEventListener("input", (e) => {
     e.target.removeAttribute("aria-invalid");
     draft.save({ ...draft.read(), fields: formData(form) });
@@ -218,12 +305,13 @@ function setupBooking(form) {
       say("Checking your booking request...");
       const result = await post("/api/bookings", data, { headers: { "Idempotency-Key": key }, tries: 3 });
       draft.clear();
-      $("#doneText").textContent = "Your booking request has been received. Our team will contact you to confirm your reservation.";
-      $("#doneRef").textContent = result.reference || "";
+      $("#slip").replaceChildren(bookingSlip({ ...data, reference: result.reference, status: "pending" }));
       $("#doneWhatsapp").href = whatsappLink(data, result.reference);
-      form.hidden = true;
+      $(".book").hidden = true;
+      $(".page-head").hidden = true;
       $("#bookingDone").hidden = false;
       $("#bookingDone").focus();
+      scrollTo(0, 0);
     } catch (err) {
       if (err instanceof RequestError) showError(err.message);
       else showError("We could not reach our reservation system. Your details are still here, so you can try again.", whatsappLink(data));
@@ -267,11 +355,10 @@ const thank = (data, form) => { form.reset(); return data.message; };
 setupForm($("#contactForm"), "/api/contact", thank);
 setupForm($("#subForm"), "/api/subscribe", thank);
 
-const STATUS_TEXT = {
-  pending: "We have your request and have not confirmed it yet. We will call you.",
-  confirmed: "Your stay is confirmed. We look forward to seeing you.",
-  cancelled: "This booking is cancelled. Call us if that is a surprise.",
-  completed: "This stay is complete. Thank you for staying with us.",
-};
-setupForm($("#statusForm"), "/api/bookings/status", (b) =>
-  `${b.reference}: ${STATUS_TEXT[b.status]} Dates: ${b.checkIn} to ${b.checkOut}, ${b.guests} guest${b.guests > 1 ? "s" : ""}, ${b.rooms} room${b.rooms > 1 ? "s" : ""}.`);
+$("#statusForm")?.addEventListener("submit", () => { $("#slip").replaceChildren(); $("#slipActions").hidden = true; });
+setupForm($("#statusForm"), "/api/bookings/status", (booking) => {
+  $("#slip").replaceChildren(bookingSlip(booking));
+  $("#slipActions").hidden = false;
+  return "";
+});
+$$("[data-print]").forEach((b) => b.addEventListener("click", () => print()));

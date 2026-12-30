@@ -83,6 +83,15 @@ const adminSchema = new mongoose.Schema(
       lowercase: true,
     },
     passwordHash: { type: String, required: true, select: false },
+    // Raising this number ends every open session of this admin
+    sessionVersion: { type: Number, default: 1 },
+    lastLoginAt: Date,
+    // 2-step login: the secret is waiting until the first correct code
+    totpOn: { type: Boolean, default: false },
+    totpSecret: { type: String, select: false },
+    totpLastStep: { type: Number, default: 0 },
+    // Fingerprint of the ADMIN_PASSWORD that was last applied (see ensureAdmin)
+    appliedSetting: { type: String, select: false },
   },
   { timestamps: true },
 );

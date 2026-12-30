@@ -12,37 +12,33 @@
 <body>
 <main id="loginView" class="login" hidden>
   <form id="loginForm">
+    <p class="login-name" lang="ne">मानसरोवर गेस्ट हाउस</p>
     <h1>Staff login</h1>
     <label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
     <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+    <label id="codeField" hidden>6-digit code<input id="loginCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
     <button class="primary" type="submit">Log in</button>
-    <button id="showSignup" class="link" type="button">Create an account or reset your password</button>
     <p id="loginMsg" role="alert"></p>
-  </form>
-  <form id="signupForm" hidden>
-    <h1>Create staff account</h1>
-    <p class="muted">Already have an account with this email? This sets a new password for it.</p>
-    <label>Email<input id="signupEmail" type="email" autocomplete="username" required></label>
-    <label>New password<input id="signupPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-    <label>Sign-up code<input id="signupCode" type="password" autocomplete="off" required></label>
-    <p class="muted">The password needs at least 12 characters. The owner has the sign-up code.</p>
-    <button class="primary" type="submit">Create account</button>
-    <button id="showLogin" class="link" type="button">Back to login</button>
-    <p id="signupMsg" role="alert"></p>
   </form>
 </main>
 <div id="dashView" hidden>
-  <header><strong>Mansarovar staff</strong><span><a href="/" target="_blank">View website</a> <button id="logoutBtn" type="button">Log out</button></span></header>
+  <header class="top">
+    <strong>Mansarovar <span>staff</span></strong>
+    <span class="top-actions"><a href="/" target="_blank">View website</a><button id="logoutBtn" type="button">Log out</button></span>
+  </header>
   <nav aria-label="Sections">
     <button type="button" data-tab="bookings" aria-pressed="true">Bookings <b id="nPending" hidden></b></button>
     <button type="button" data-tab="messages" aria-pressed="false">Messages <b id="nUnread" hidden></b></button>
     <button type="button" data-tab="menu" aria-pressed="false">Menu and prices</button>
     <button type="button" data-tab="subscribers" aria-pressed="false">Subscribers</button>
+    <button type="button" data-tab="security" aria-pressed="false">Security</button>
   </nav>
   <main>
+    <h1 id="title">Bookings</h1>
+    <dl id="stats" class="stats"></dl>
     <div id="tools" class="tools">
       <label>Search<input id="search" type="search" placeholder="Name, phone or reference"></label>
-      <label>Status<select id="statusFilter"><option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="completed">Completed</option></select></label>
+      <label>Show<select id="statusFilter"><option value="">All bookings</option><option value="pending">New requests</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
       <a class="button" href="/api/admin/bookings.csv" download>Download CSV</a>
     </div>
     <p id="flash" role="status"></p>
