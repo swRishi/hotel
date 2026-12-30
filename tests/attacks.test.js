@@ -69,3 +69,10 @@ test("security headers are on every page", async () => {
   assert.equal((await send("GET", "/api/admin/me")).headers.get("cache-control"), "no-store");
   assert.equal((await send("GET", "/.well-known/security.txt")).status, 200);
 });
+
+test("the staff page loads its files with a version", async () => {
+  const page = await (await send("GET", "/admin/")).text();
+  for (const url of page.match(/\/admin\/admin\.(css|js)\?v=[0-9a-f]{8}/g)) assert.equal((await send("GET", url)).status, 200);
+  assert.equal(page.match(/\?v=[0-9a-f]{8}/g).length, 2);
+  assert.ok((await fetch(`${BASE}/admin`)).url.endsWith("/admin/"));
+});
