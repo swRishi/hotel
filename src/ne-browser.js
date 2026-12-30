@@ -126,6 +126,8 @@ export const WORDS = {
   "Check-in cannot be in the past": "आगमन मिति आज वा आजपछिको हुनुपर्छ",
   "Choose a check-out date": "प्रस्थान मिति छान्नुहोस्",
   "Check-out must be after check-in": "प्रस्थान मिति आगमन मितिपछिको हुनुपर्छ",
+  "Please choose dates within the next two years": "कृपया आजदेखि दुई वर्षभित्रको मिति छान्नुहोस्",
+  "For a stay of more than # nights, please call us": "# रातभन्दा लामो बसाइका लागि कृपया हामीलाई फोन गर्नुहोस्",
   "Enter between # and # guests": "पाहुनाको सङ्ख्या # देखि # सम्म हुनुपर्छ",
   "Enter your full name": "पूरा नाम लेख्नुहोस्",
   "Enter a phone number we can call": "सम्पर्क हुने फोन नम्बर लेख्नुहोस्",

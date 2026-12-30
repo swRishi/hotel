@@ -147,6 +147,12 @@ $$(".chat-open").forEach((button) => button.addEventListener("click", async () =
       api: API, panel: chatPanel, button, t,
       site: { phone, rooms, address, roomPrice: saved.roomPrice == null ? "" : money(saved.currency, saved.roomPrice), menu: (saved.menu?.map((m) => m.category) || ["Khana Sets", "Snacks", "Tea and Coffee"]).map(t) },
     });
+  } catch {
+    // No connection: say so, and let the next press try again
+    $(".chat-log").textContent = t("We could not connect. Please try again or call us.");
+    $("form", chatPanel).onsubmit = (e) => e.preventDefault();
+    $(".chat-close").onclick = () => { chatPanel.hidden = true; };
+    chatPanel.hidden = false;
   } finally {
     button.disabled = false;
   }
@@ -207,6 +213,7 @@ function addDays(date, days) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+const lastDate = () => `${Number(isoToday().slice(0, 4)) + 2}${isoToday().slice(4)}`;
 const newKey = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -214,14 +221,17 @@ function bookingErrors(form) {
   const f = form.elements;
   const today = isoToday();
   const guests = Number(f.guests.value);
+  const stay = f.checkIn.value && f.checkOut.value ? nightsBetween(f.checkIn.value, f.checkOut.value) : 0;
   return [
     [f.checkIn, !f.checkIn.value && "Choose a check-in date"],
     [f.checkIn, f.checkIn.value && f.checkIn.value < today && "Check-in cannot be in the past"],
     [f.checkOut, !f.checkOut.value && "Choose a check-out date"],
     [f.checkOut, f.checkOut.value && f.checkIn.value && f.checkOut.value <= f.checkIn.value && "Check-out must be after check-in"],
+    [f.checkIn, f.checkIn.value > lastDate() && "Please choose dates within the next two years"],
+    [f.checkOut, stay > 60 && "For a stay of more than 60 nights, please call us"],
     [f.guests, !(Number.isInteger(guests) && guests >= 1 && guests <= 30) && "Enter between 1 and 30 guests"],
     [f.name, f.name.value.trim().length < 2 && "Enter your full name"],
-    [f.phone, !/^\+?\d{7,15}$/.test(f.phone.value.replace(/[\s-]/g, "")) && "Enter a phone number we can call"],
+    [f.phone, !/^\+?[\d०-९]{7,15}$/.test(f.phone.value.replace(/[\s().-]/g, "")) && "Enter a phone number we can call"],
     [f.email, f.email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) && "Correct the email address or leave it blank"],
   ].filter(([, message]) => message).map(([input, message]) => [input, t(message)]);
 }
@@ -244,10 +254,15 @@ function setupBooking(form) {
         .filter(([, value]) => value).map(([label, value]) => `${t(label)}: ${value}`),
     ].join("\n"))}`;
 
-  for (const [name, value] of Object.entries(saved.fields || {})) if (f[name]) f[name].value = value;
+  for (const [name, value] of Object.entries(saved.fields || {})) {
+    if (!f[name]) continue;
+    f[name].value = value;
+    if (f[name].selectedIndex === -1) f[name].selectedIndex = 0; // that choice no longer exists
+  }
 
   const limitDates = () => {
     f.checkIn.min = isoToday();
+    f.checkIn.max = lastDate();
     f.checkOut.min = addDays(f.checkIn.value || isoToday(), 1);
   };
   limitDates();
@@ -323,6 +338,8 @@ function setupBooking(form) {
 
     sending = true;
     button.disabled = true;
+    // The page moves when the error goes away, so a second tap could open these links
+    $(".fine", form).inert = true;
     button.textContent = t("Sending...");
     say("Connecting to the booking system...");
     try {
@@ -343,6 +360,7 @@ function setupBooking(form) {
     } finally {
       sending = false;
       say("");
+      $(".fine", form).inert = false;
       button.disabled = false;
       button.textContent = buttonText;
     }
@@ -388,7 +406,7 @@ setupForm($("#groupForm"), "/api/groups", (data, form) => {
   form.focus();
   return "";
 });
-if ($("#groupForm")) $("#groupForm").elements.date.min = isoToday();
+if ($("#groupForm")) Object.assign($("#groupForm").elements.date, { min: isoToday(), max: lastDate() });
 setupForm($("#subForm"), "/api/subscribe", thank);
 
 $("#statusForm")?.addEventListener("submit", () => { $("#slip").replaceChildren(); $("#slipActions").hidden = $("#reviewForm").hidden = true; });
