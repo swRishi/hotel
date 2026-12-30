@@ -13,7 +13,7 @@ test("every text on every page has Nepali words", async () => {
 
 test("Nepali pages link to each other and back to English", async () => {
   const html = await page("ne/rooms/index.html");
-  assert.match(html, /<html lang="ne">/);
+  assert.match(html, /<html lang="ne" translate="no">/);
   assert.match(html, /href="\/ne\/booking\/"/);
   assert.match(html, /<a class="lang" lang="en" hreflang="en" href="\/rooms\/">/);
   assert.match(html, /rel="canonical" href="[^"]+\/ne\/rooms\/"/);
@@ -31,7 +31,7 @@ test("browser texts are translated, with numbers", async () => {
   assert.match(t("We have 5 comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security."), /पाँचवटा/);
   assert.match(t("We have 14 comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security."), /१४वटा/);
   assert.equal(niceDate("2027-01-03"), "३ जनवरी २०२७, आइतबार");
-  assert.match(t("Please call 9868299553 for today's room price."), /9868299553/);
+  assert.match(t("Please call 9868299553 for the current room rate."), /9868299553/);
   assert.match(t("Please enter your name. Please enter a valid email address"), /नाम.*। .*इमेल/);
   assert.equal(t("constructor"), "constructor");
   assert.equal(t("A dish we have not translated"), "A dish we have not translated");
@@ -47,5 +47,13 @@ test("the colour mode script loads before the page is drawn", async () => {
     const html = await page(file);
     assert.match(html, /<script src="\/assets\/theme\.js\?v=[0-9a-f]{8}"><\/script>/);
     assert.match(html, /class="theme-btn"/);
+  }
+});
+
+test("Browsers are told not to machine-translate the pages", async () => {
+  for (const file of ["index.html", "ne/index.html"]) {
+    const html = await page(file);
+    assert.match(html, /<html lang="(en|ne)" translate="no">/);
+    assert.match(html, /<meta name="google" content="notranslate">/);
   }
 });
