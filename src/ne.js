@@ -87,6 +87,9 @@ const TEXT = {
   "Welcome to Mansarovar Guest House": "मानसरोवर गेस्ट हाउसमा स्वागत छ",
   "Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-#, Jajarkot. Surrounded by green hills and set beside the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.": "मानसरोवर जाजरकोटको छेडागाड-# मा रहेको सुन्दर र शान्त ठाउँ हो। हरिया डाँडाले घेरिएको नदी किनारमा हामी आरामदायी कोठा, स्वादिलो खाना र न्यानो नेपाली आतिथ्य दिन्छौं।",
   "Whether you are visiting with family, coming for work or simply here to relax, you will always feel at home.": "परिवारसँग घुम्न आउनुहोस्, कामले आउनुहोस् वा आराम गर्न, यहाँ सधैं घर जस्तै लाग्नेछ।",
+  "years of service": "वर्षको सेवा",
+  "For more than # years, we have welcomed guests to our home by the river.": "# वर्षभन्दा बढी समयदेखि हामी नदी किनारको हाम्रो घरमा पाहुनाको स्वागत गर्दै आएका छौं।",
+  "We have been in service for more than # years, and we still look after every guest like family.": "हामी # वर्षभन्दा बढी समयदेखि सेवामा छौं, र आज पनि हरेक पाहुनालाई परिवार जस्तै स्याहार गर्छौं।",
   "Our story and welcome": "हाम्रो बारे थप",
   "Rest well in our rooms": "हाम्रा कोठामा ढुक्कले आराम गर्नुहोस्",
   "# comfortable rooms with clean shared bathrooms, ready for families, friends and solo travellers.": "परिवार, साथीभाइ र एक्लै यात्रा गर्ने सबैका लागि सफा साझा बाथरुमसहितका # वटा आरामदायी कोठा।",
@@ -341,7 +344,7 @@ export function toNepali(site, page, all, english, missing = new Set()) {
     const found = translate(TEXT, words);
     if (found == null) {
       if (/[A-Za-z]{2}/.test(words) && !/[\u0900-\u097F]/.test(words) && !SAME.test(words)) missing.add(words);
-      return /^\d{1,6}$/.test(words) ? text.replace(words, digits(words)) : text;
+      return /^\d{1,6}\+?$/.test(words) ? text.replace(words, digits(words)) : text;
     }
     return text.replace(text.trim(), () => encode(found));
   };
