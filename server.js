@@ -16,12 +16,15 @@ import { build, DIST } from "./scripts/build.js";
 import { readSettings, siteWithSettings } from "./lib/prices.js";
 import { notifyBooking, notifyMessage } from "./lib/notify.js";
 import { toCsv } from "./lib/csv.js";
+import { roomsFree } from "./lib/rooms.js";
+import { visitorKey } from "./lib/visitor.js";
 import { matchStep, newSecret } from "./lib/totp.js";
 import { askGemini, chatEnabled, readTurns } from "./lib/chat.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_PROD = process.env.NODE_ENV === "production";
-const COOKIE_NAME = "mg_admin";
+// Browsers accept a "__Host-" cookie only over HTTPS and only from this exact site
+const COOKIE_NAME = IS_PROD ? "__Host-mg_admin" : "mg_admin";
 const SESSION_MS = 8 * 60 * 60 * 1000; // admin session: 8 hours
 
 // ---------- Startup checks ----------
@@ -62,6 +65,12 @@ app.use(
     crossOriginEmbedderPolicy: false,
   })
 );
+app.use((req, res, next) => {
+  res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()");
+  // Search engines should list the real address, not Render's
+  if (req.hostname.endsWith(".onrender.com")) res.set("X-Robots-Tag", "noindex");
+  next();
+});
 app.use(compression());
 app.use("/api/admin/settings", express.json({ limit: "100kb" })); // a full menu is larger
 app.use(express.json({ limit: "10kb" }));
@@ -97,6 +106,7 @@ const staticOptions = {
   },
 };
 app.use(express.static(DIST, staticOptions));
+app.use("/.well-known", express.static(path.join(DIST, ".well-known")));
 app.use(
   "/admin",
   (req, res, next) => {
@@ -110,6 +120,7 @@ app.use(
 const publicLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
+  keyGenerator: visitorKey,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many requests. Please try again in a few minutes." },
@@ -118,6 +129,7 @@ const publicLimiter = rateLimit({
 const statusLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 15,
+  keyGenerator: visitorKey,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many checks. Please try again in a few minutes." },
@@ -126,6 +138,7 @@ const statusLimiter = rateLimit({
 const chatLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   limit: 20,
+  keyGenerator: visitorKey,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many messages. Please call us, or try again in a few minutes." },
@@ -136,6 +149,7 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 8,
   skipSuccessfulRequests: true,
+  keyGenerator: visitorKey,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many wrong tries. Please wait 15 minutes." },
@@ -490,10 +504,20 @@ app.get("/api/admin/stats", requireAdmin, wrap(async (req, res) => {
   res.json({ pending, arriving, staying, upcoming, unread });
 }));
 
+const confirmedFrom = (day) =>
+  Booking.find({ status: "confirmed", checkOut: { $gt: day } }).select("checkIn checkOut rooms").lean();
+
 app.get("/api/admin/bookings", requireAdmin, wrap(async (req, res) => {
   const filter = {};
   if (BOOKING_STATUSES.includes(req.query.status)) filter.status = req.query.status;
-  res.json(await Booking.find(filter).sort({ createdAt: -1 }).limit(300).lean());
+  const [bookings, confirmed] = await Promise.all([
+    Booking.find(filter).sort({ createdAt: -1 }).limit(300).lean(),
+    confirmedFrom(todayNepal()),
+  ]);
+  for (const b of bookings) {
+    if (b.status === "pending") b.roomsFree = roomsFree(SITE.rooms.count, confirmed, b);
+  }
+  res.json(bookings);
 }));
 
 app.get("/api/admin/bookings.csv", requireAdmin, wrap(async (req, res) => {
@@ -525,6 +549,19 @@ app.put("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
 app.patch("/api/admin/bookings/:id", requireAdmin, wrap(async (req, res) => {
   const status = req.body?.status;
   if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
+
+  // Warn before promising more rooms than the guest house has
+  if (status === "confirmed" && req.body.overbook !== true) {
+    const booking = await Booking.findById(req.params.id).lean();
+    if (!booking) return res.status(404).json({ error: "Booking not found" });
+    const free = roomsFree(SITE.rooms.count, await confirmedFrom(booking.checkIn), booking);
+    if (free < booking.rooms) {
+      return res.status(409).json({
+        overbook: true,
+        error: `Only ${Math.max(0, free)} of ${SITE.rooms.count} rooms are free on these dates, and this booking needs ${booking.rooms}.`,
+      });
+    }
+  }
 
   const updated = await Booking.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" }).lean();
   if (!updated) return res.status(404).json({ error: "Booking not found" });
