@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DIST = path.join(ROOT, "dist");
 const NAV = [
   ["/rooms/", "Rooms"],
-  ["/dining/", "Dining"],
+  ["/dining/", "Food menu"],
   ["/facilities/", "Facilities"],
   ["/experiences/", "Things to do"],
   ["/about/", "About"],
