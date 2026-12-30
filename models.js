@@ -87,6 +87,23 @@ const adminSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// One document (_id "site") holding what staff change from the admin panel
+const settingsSchema = new mongoose.Schema(
+  {
+    _id: { type: String, default: "site" },
+    notice: { type: String, trim: true, maxlength: 240, default: "" },
+    prices: [
+      {
+        _id: false,
+        key: { type: String, required: true, maxlength: 120 },
+        price: { type: Number, required: true, min: 0, max: 1000000 },
+      },
+    ],
+  },
+  { timestamps: true },
+);
+
+export const Settings = mongoose.model("Settings", settingsSchema);
 export const Booking = mongoose.model("Booking", bookingSchema);
 export const Message = mongoose.model("Message", messageSchema);
 export const Subscriber = mongoose.model("Subscriber", subscriberSchema);
