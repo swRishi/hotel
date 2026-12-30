@@ -21,9 +21,12 @@ const admin = (method, path, body) => call(method, path, body, { Cookie: cookie 
 test("every page in the sitemap opens, unknown pages give 404", async () => {
   const { data } = await call("GET", "/sitemap.xml");
   const paths = [...data.matchAll(/<loc>https:\/\/[^/]+(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.ok(paths.length >= 11);
+  assert.ok(paths.length >= 22);
   for (const path of [...paths, "/booking/status/", "/robots.txt", "/admin/"]) assert.equal((await call("GET", path)).status, 200, path);
   assert.equal((await call("GET", "/nope")).status, 404);
+  const lost = await call("GET", "/ne/nope");
+  assert.equal(lost.status, 404);
+  assert.match(lost.data, /<html lang="ne">/);
   assert.equal((await call("GET", "/api/nope")).status, 404);
 });
 
