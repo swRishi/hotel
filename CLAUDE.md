@@ -9,3 +9,4 @@
 - The security policy blocks inline scripts and inline styles. Keep it that way.
 - Never read, print or commit `.env`. Never test against the live database.
 - Run `npm test` before committing.
+- The AI helper may use only facts from the site, must never confirm bookings, and must not serve visitors in Europe on the free Gemini plan.

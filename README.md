@@ -20,6 +20,7 @@ Use a separate database for local work. `MONGO_URI` in your `.env` may point at 
 | Page text | `src/pages.js` |
 | Design | `src/style.css` |
 | Booking form behaviour | `src/main.js` |
+| Chat window, AI helper and its rules | `src/chat.js`, `lib/chat.js` |
 | API and security | `server.js`, `models.js`, `lib/` |
 | Staff panel | `admin/` |
 | Photos | replace the file in `photos/`, then `npm run images` |

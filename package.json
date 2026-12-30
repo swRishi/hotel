@@ -9,7 +9,7 @@
     "dev": "node --env-file=.env --watch server.js",
     "build": "node scripts/build.js",
     "images": "node scripts/images.js",
-    "test": "node --test --test-concurrency=1 tests/api.test.js tests/admin-login.test.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js tests/admin-login.test.js tests/chat.test.js",
     "backup": "node --env-file=.env scripts/backup.js"
   },
   "engines": {

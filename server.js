@@ -16,6 +16,8 @@ import { build, DIST } from "./scripts/build.js";
 import { readSettings, siteWithSettings } from "./lib/prices.js";
 import { notifyBooking, notifyMessage } from "./lib/notify.js";
 import { toCsv } from "./lib/csv.js";
+import { matchStep, newSecret } from "./lib/totp.js";
+import { askGemini, chatEnabled, readTurns } from "./lib/chat.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -121,12 +123,22 @@ const statusLimiter = rateLimit({
   message: { error: "Too many checks. Please try again in a few minutes." },
 });
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
+const chatLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: "Too many login attempts. Please try again later." },
+  message: { error: "Too many messages. Please call us, or try again in a few minutes." },
+});
+
+// Counts only failed tries, for login and for the other password checks
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many wrong tries. Please wait 15 minutes." },
 });
 
 // ---------- Helpers ----------
@@ -198,22 +210,26 @@ function validateBooking(body) {
 
 // Admin session check. Also requires a custom header on write requests,
 // which blocks cross-site form attacks (CSRF).
-function requireAdmin(req, res, next) {
+const requireAdmin = wrap(async (req, res, next) => {
   if (req.method !== "GET" && req.get("X-Requested-With") !== "fetch") {
     return res.status(403).json({ error: "Forbidden" });
   }
   const token = req.cookies[COOKIE_NAME];
   if (!token) return res.status(401).json({ error: "Please log in" });
 
+  let payload;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
-    if (payload.role !== "admin") throw new Error("Invalid role");
-    req.adminId = payload.sub;
-    next();
+    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch {
-    res.status(401).json({ error: "Your session has ended. Please log in again." });
+    payload = null;
   }
-}
+  const admin = payload?.role === "admin" ? await Admin.findById(payload.sub) : null;
+  if (!admin || admin.sessionVersion !== payload.v) {
+    return res.status(401).json({ error: "Your session has ended. Please log in again." });
+  }
+  req.admin = admin;
+  next();
+});
 
 const adminDelete = (Model, label) =>
   wrap(async (req, res) => {
@@ -235,6 +251,26 @@ app.get("/api/site", wrap(async (req, res) => {
   res.set("Cache-Control", settings ? "public, max-age=60" : "no-store");
   res.json(siteWithSettings(SITE, settings));
 }));
+
+// If the AI is off, busy or slow, the chat window falls back to its own answers
+app.post("/api/chat", chatLimiter, wrap(async (req, res) => {
+  const turns = readTurns(req.body?.turns);
+  if (!turns) return res.status(400).json({ error: "Please write a message" });
+  if (!chatEnabled()) return res.status(404).json({ error: "The AI helper is switched off" });
+  try {
+    const settings = dbReady() ? await Settings.findById("site").lean() : null;
+    res.json({ text: await askGemini(SITE, siteWithSettings(SITE, settings), turns) });
+  } catch (err) {
+    console.error("AI helper failed:", err.message);
+    res.status(502).json({ error: "The AI helper is busy" });
+  }
+}));
+
+// Nothing from the admin API may be kept by a browser or a proxy
+app.use("/api/admin", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
 // Everything below needs the database
 app.use("/api", (req, res, next) => {
@@ -340,67 +376,118 @@ app.post("/api/admin/login", loginLimiter, wrap(async (req, res) => {
   const email = clean(body.email, 254).toLowerCase();
   const password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
 
-  const admin = await Admin.findOne({ email }).select("+passwordHash");
+  const admin = await Admin.findOne({ email }).select("+passwordHash +totpSecret");
   const match = await bcrypt.compare(password, admin ? admin.passwordHash : DUMMY_HASH);
   if (!admin || !match) return res.status(401).json({ error: "Invalid email or password" });
 
+  if (admin.totpOn) {
+    const code = clean(body.code, 10).replace(/\s/g, "");
+    if (!code) return res.status(401).json({ needCode: true, error: "Enter the 6-digit code from your authenticator app" });
+    if (!(await useCode(admin, code))) return res.status(401).json({ needCode: true, error: "That code is not correct. Please try the next one." });
+  }
+
+  const previousLogin = admin.lastLoginAt || null;
+  admin.lastLoginAt = new Date();
+  await admin.save();
   startSession(res, admin);
-  res.json({ ok: true, email: admin.email });
+  res.json({ ok: true, previousLogin });
 }));
 
 function startSession(res, admin) {
-  const token = jwt.sign({ sub: admin._id.toString(), role: "admin" }, process.env.JWT_SECRET, {
-    algorithm: "HS256",
-    expiresIn: "8h",
-  });
+  const token = jwt.sign(
+    { sub: admin._id.toString(), role: "admin", v: admin.sessionVersion },
+    process.env.JWT_SECRET,
+    { algorithm: "HS256", expiresIn: "8h" }
+  );
   res.cookie(COOKIE_NAME, token, cookieOptions(SESSION_MS));
 }
 
-// Creates a staff account, or sets a new password for an existing one.
-// Works only with the secret ADMIN_SIGNUP_CODE from the hosting settings, and
-// is switched off when that setting is missing or shorter than 12 characters.
-const sameText = (a, b) => {
-  const digest = (text) => crypto.createHash("sha256").update(text).digest();
-  return crypto.timingSafeEqual(digest(a), digest(b));
-};
-
-app.post("/api/admin/signup", loginLimiter, wrap(async (req, res) => {
-  const body = req.body || {};
-  const secret = (process.env.ADMIN_SIGNUP_CODE || "").trim();
-  if (secret.length < 12) return res.status(403).json({ error: "Sign-up is switched off" });
-  if (!sameText(clean(body.code, 200), secret)) return res.status(403).json({ error: "The sign-up code is not correct" });
-
-  const email = clean(body.email, 254).toLowerCase();
-  const password = typeof body.password === "string" ? body.password : "";
-  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Please enter a valid email address" });
-  if (password.length < 12 || password.length > 72) {
-    return res.status(400).json({ error: "The password needs 12 to 72 characters" });
-  }
-
-  const passwordHash = await bcrypt.hash(password, 12);
-  let admin = await Admin.findOne({ email });
-  if (admin) await Admin.updateOne({ _id: admin._id }, { passwordHash });
-  else admin = await Admin.create({ email, passwordHash });
-  startSession(res, admin);
-  res.status(201).json({ ok: true, email });
-}));
+// Accepts a 2-step code once. The update matches only one of two racing requests.
+async function useCode(admin, code) {
+  const step = matchStep(admin.totpSecret, code, admin.totpLastStep);
+  if (!step) return false;
+  const { modifiedCount } = await Admin.updateOne({ _id: admin._id, totpLastStep: { $lt: step } }, { totpLastStep: step });
+  admin.totpLastStep = step;
+  return modifiedCount === 1;
+}
 
 app.post("/api/admin/logout", (req, res) => {
   res.clearCookie(COOKIE_NAME, cookieOptions(0));
   res.json({ ok: true });
 });
 
-app.get("/api/admin/me", requireAdmin, (req, res) => res.json({ ok: true }));
+app.post("/api/admin/logout-all", requireAdmin, wrap(async (req, res) => {
+  await Admin.updateOne({ _id: req.admin._id }, { $inc: { sessionVersion: 1 } });
+  res.clearCookie(COOKIE_NAME, cookieOptions(0));
+  res.json({ ok: true });
+}));
+
+// The next three ask for the password again, so an unlocked phone is not enough
+async function checkPassword(req, res) {
+  const admin = await Admin.findById(req.admin._id).select("+passwordHash +totpSecret");
+  const password = typeof req.body?.password === "string" ? req.body.password.slice(0, 200) : "";
+  if (await bcrypt.compare(password, admin.passwordHash)) return admin;
+  res.status(400).json({ error: "Your current password is not correct" });
+  return null;
+}
+
+app.post("/api/admin/password", requireAdmin, loginLimiter, wrap(async (req, res) => {
+  const next = typeof req.body?.next === "string" ? req.body.next : "";
+  if (next.length < 12 || Buffer.byteLength(next) > 72) {
+    return res.status(400).json({ error: "The new password needs 12 to 72 characters" });
+  }
+  const admin = await checkPassword(req, res);
+  if (!admin) return;
+  admin.passwordHash = await bcrypt.hash(next, 12);
+  admin.sessionVersion += 1; // every other device is logged out
+  await admin.save();
+  startSession(res, admin);
+  res.json({ ok: true });
+}));
+
+app.post("/api/admin/2step/start", requireAdmin, loginLimiter, wrap(async (req, res) => {
+  const admin = await checkPassword(req, res);
+  if (!admin) return;
+  if (admin.totpOn) return res.status(400).json({ error: "2-step login is already on" });
+  admin.totpSecret = newSecret();
+  admin.totpLastStep = 0;
+  await admin.save();
+  const label = encodeURIComponent(`Mansarovar:${admin.email}`);
+  res.json({ secret: admin.totpSecret, link: `otpauth://totp/${label}?secret=${admin.totpSecret}&issuer=Mansarovar` });
+}));
+
+app.post("/api/admin/2step/confirm", requireAdmin, loginLimiter, wrap(async (req, res) => {
+  const admin = await Admin.findById(req.admin._id).select("+totpSecret");
+  if (admin.totpOn || !admin.totpSecret) return res.status(400).json({ error: "Please start again" });
+  if (!(await useCode(admin, clean(req.body?.code, 10).replace(/\s/g, "")))) {
+    return res.status(400).json({ error: "That code is not correct. Please try the next one." });
+  }
+  await Admin.updateOne({ _id: admin._id }, { totpOn: true });
+  res.json({ ok: true });
+}));
+
+app.post("/api/admin/2step/off", requireAdmin, loginLimiter, wrap(async (req, res) => {
+  const admin = await checkPassword(req, res);
+  if (!admin) return;
+  await Admin.updateOne({ _id: admin._id }, { totpOn: false, $unset: { totpSecret: 1 } });
+  res.json({ ok: true });
+}));
+
+app.get("/api/admin/me", requireAdmin, (req, res) =>
+  res.json({ email: req.admin.email, totpOn: req.admin.totpOn, lastLoginAt: req.admin.lastLoginAt })
+);
 
 // ---------- Admin data (login required) ----------
 app.get("/api/admin/stats", requireAdmin, wrap(async (req, res) => {
-  const [pendingBookings, totalBookings, unreadMessages, subscribers] = await Promise.all([
+  const today = todayNepal();
+  const [pending, arriving, staying, upcoming, unread] = await Promise.all([
     Booking.countDocuments({ status: "pending" }),
-    Booking.countDocuments(),
+    Booking.countDocuments({ status: "confirmed", checkIn: today }),
+    Booking.countDocuments({ status: "confirmed", checkIn: { $lte: today }, checkOut: { $gt: today } }),
+    Booking.countDocuments({ status: "confirmed", checkIn: { $gt: today } }),
     Message.countDocuments({ read: false }),
-    Subscriber.countDocuments(),
   ]);
-  res.json({ pendingBookings, totalBookings, unreadMessages, subscribers });
+  res.json({ pending, arriving, staying, upcoming, unread });
 }));
 
 app.get("/api/admin/bookings", requireAdmin, wrap(async (req, res) => {
@@ -483,10 +570,15 @@ app.use((err, req, res, next) => {
 });
 
 // ---------- Admin account ----------
-// Runs at every start. ADMIN_EMAIL and ADMIN_PASSWORD create the admin, or give
-// an existing admin a new password. Only someone who can open the hosting
-// settings can do this. Remove both after logging in.
+// ADMIN_EMAIL and ADMIN_PASSWORD create the admin, or reset a lost password and
+// turn 2-step login off. Only someone who can open the hosting settings can do
+// this. Each value is applied once, so a password changed later in the panel
+// is not undone when the server restarts.
 async function ensureAdmin() {
+  // Accounts made by an older version get the fields that are compared in queries
+  await Admin.updateMany({ sessionVersion: { $exists: false } }, { $set: { sessionVersion: 1 } });
+  await Admin.updateMany({ totpLastStep: { $exists: false } }, { $set: { totpLastStep: 0 } });
+
   const email = clean(process.env.ADMIN_EMAIL, 254).toLowerCase();
   const password = process.env.ADMIN_PASSWORD || "";
   if (!email && !password) {
@@ -500,11 +592,23 @@ async function ensureAdmin() {
     return;
   }
 
-  const admin = await Admin.findOne({ email }).select("+passwordHash");
-  if (admin && (await bcrypt.compare(password, admin.passwordHash))) return;
+  const appliedSetting = crypto.createHmac("sha256", process.env.JWT_SECRET).update(password).digest("hex");
+  const admin = await Admin.findOne({ email }).select("+passwordHash +appliedSetting");
+  if (admin?.appliedSetting === appliedSetting) return;
+  if (admin && (await bcrypt.compare(password, admin.passwordHash))) {
+    await Admin.updateOne({ _id: admin._id }, { appliedSetting });
+    return;
+  }
+
   const passwordHash = await bcrypt.hash(password, 12);
-  if (admin) await Admin.updateOne({ _id: admin._id }, { passwordHash });
-  else await Admin.create({ email, passwordHash });
+  if (admin) {
+    await Admin.updateOne(
+      { _id: admin._id },
+      { $set: { passwordHash, appliedSetting, totpOn: false }, $unset: { totpSecret: 1 }, $inc: { sessionVersion: 1 } }
+    );
+  } else {
+    await Admin.create({ email, passwordHash, appliedSetting });
+  }
   console.log(`Admin login ${admin ? "updated" : "created"}. Remove ADMIN_EMAIL and ADMIN_PASSWORD after logging in.`);
 }
 
