@@ -182,7 +182,7 @@ ${bookingBand(site)}`,
       description: "Mansarovar Guest House is a beautiful, peaceful riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
       heading: "About us",
       body: `${pageHead("About us", "A beautiful, peaceful place to stay by the river in Managhat, in the centre of Chhedagad municipality.")}
-<div class="wrap">${photo("hotel-current", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}<p class="fine">Photo edited to show the guest house as it looks today.</p></div>
+<div class="wrap">${photo("hotel-current", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
 <section class="section wrap split">
   <h2>Every guest is family</h2>
   <div class="prose">

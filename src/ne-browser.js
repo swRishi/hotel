@@ -1,6 +1,7 @@
 // Nepali words used by the scripts in the browser, on pages under /ne/.
 // The text of the pages themselves is in ne.js. "#" stands for a number.
 const NEPALI_DIGITS = "०१२३४५६७८९";
+const COUNTS = ["", "एक", "दुई", "तीन", "चार", "पाँच", "छ", "सात", "आठ", "नौ", "दश"];
 export const digits = (value) => String(value).replace(/\d/g, (d) => NEPALI_DIGITS[d]);
 
 // Many browsers have no Nepali dates of their own
@@ -20,20 +21,20 @@ export const WORDS = {
   "Egg Khana Set": "अण्डासहितको खाना सेट",
   "Mutton Khana Set": "खसीको मासुसहितको खाना सेट",
   "Roti and Tarkari": "रोटी र तरकारी",
-  "Roti Tarkari": "रोटी तरकारी",
+  "Roti Tarkari": "रोटी–तरकारी",
   "Roti Fish Curry": "रोटी र माछाको झोल",
   "Roti Chicken Curry": "रोटी र कुखुराको झोल",
   "Roti Omelette": "रोटी र अमलेट",
   "Khaja and Snacks": "खाजा",
   "Chana": "चना",
-  "Chana Anda": "चना अण्डा",
+  "Chana Anda": "चना र अण्डा",
   "Samosa": "समोसा",
   "Pakoda": "पकौडा",
   "Chauchau Sadheko": "साँधेको चाउचाउ",
   "Aloo Fry": "आलु फ्राई",
   "Momo, Chowmein and Rice": "मोमो, चाउमिन र फ्राइड राइस",
   "Veg Chowmein": "शाकाहारी चाउमिन",
-  "Chicken Chowmein": "कुखुराको मासु हालेको चाउमिन",
+  "Chicken Chowmein": "कुखुराको मासुको चाउमिन",
   "Veg Momo": "शाकाहारी मोमो",
   "Chicken Momo": "कुखुराको मासुका मोमो",
   "Fried Rice": "फ्राइड राइस",
@@ -47,7 +48,7 @@ export const WORDS = {
   "Coke": "कोक",
   "Fanta": "फ्यान्टा",
   "Sprite": "स्प्राइट",
-  "Mineral Water": "मिनरल वाटर",
+  "Mineral Water": "बोतलको पानी",
   "Fresh Juice": "ताजा जुस",
   "Lassi": "लस्सी",
   "Mountain Dew": "माउन्टेन ड्यु",
@@ -58,7 +59,7 @@ export const WORDS = {
   // Short labels
   ".": "।",
   "Rs.": "रु.",
-  "Ask us": "सोध्नुहोस्",
+  "Ask us": "सम्पर्क गर्नुहोस्",
   "Menu": "मेनु",
   "Close": "बन्द गर्नुहोस्",
   "Name": "नाम",
@@ -83,9 +84,9 @@ export const WORDS = {
   // Booking slip
   "Booking reference": "बुकिङ नम्बर",
   "Booking request received": "बुकिङ अनुरोध प्राप्त भयो",
-  "Dhanyabad! We will call you soon to confirm your room.": "धन्यवाद! कोठाको उपलब्धता हेरेर हामी तपाईंलाई चाँडै फोन गर्नेछौं।",
+  "Dhanyabad! We will call you soon to confirm your room.": "धन्यवाद! कोठाको उपलब्धता हेरेर हामी तपाईंलाई चाँडै फोन गर्नेछौँ।",
   "Booking confirmed": "बुकिङ पक्का भयो",
-  "Your room is ready for these dates. We look forward to welcoming you!": "यी मितिका लागि तपाईंको कोठा सुरक्षित गरिएको छ। यात्रा शुभ रहोस्, यहीँ भेटौंला।",
+  "Your room is ready for these dates. We look forward to welcoming you!": "यी मितिका लागि तपाईंको कोठा सुरक्षित गरिएको छ। शुभ यात्रा!",
   "Thank you for staying with us": "मानसरोवरमा बस्नुभएकोमा धन्यवाद",
   "We hope to welcome you again soon.": "फेरि पनि आउनुहोला।",
   "Booking cancelled": "बुकिङ रद्द भयो",
@@ -97,7 +98,7 @@ export const WORDS = {
   "next": "बाँकी",
 
   // Booking form
-  "Preparing your reservation experience. You can fill in the form now.": "बुकिङ प्रणाली खुल्दैछ। त्यतिन्जेल फारम भर्दै गर्न सक्नुहुन्छ।",
+  "Preparing your reservation experience. You can fill in the form now.": "बुकिङ प्रणाली खुल्दैछ। त्यतिन्जेल फारम भर्न सक्नुहुन्छ।",
   "Connecting to our reservation system...": "बुकिङ प्रणालीसँग सम्पर्क हुँदैछ...",
   "Checking your booking request...": "बुकिङ अनुरोध पठाइँदैछ...",
   "Sending...": "पठाइँदैछ...",
@@ -118,8 +119,8 @@ export const WORDS = {
   "Please check the email address.": "इमेल ठेगाना मिलेन। कृपया सच्याउनुहोस्।",
   "Please fill in this field.": "कृपया यो विवरण भर्नुहोस्।",
   "We could not connect. Please try again, or call us.": "इन्टरनेटमा समस्या देखियो। कृपया फेरि प्रयास गर्नुहोस् वा हामीलाई फोन गर्नुहोस्।",
-  "Something went wrong. Please call us.": "प्राविधिक समस्या आयो। कृपया हामीलाई फोन गर्नुहोस्।",
-  "Something went wrong. Please call us directly.": "प्राविधिक समस्या आयो। कृपया हामीलाई फोन गर्नुहोस्।",
+  "Something went wrong. Please call us.": "प्राविधिक समस्या देखियो। कृपया हामीलाई फोन गर्नुहोस्।",
+  "Something went wrong. Please call us directly.": "प्राविधिक समस्या देखियो। कृपया हामीलाई फोन गर्नुहोस्।",
   "Too many requests. Please try again in a few minutes.": "छोटो समयमा धेरै अनुरोध आए। कृपया केही मिनेटपछि फेरि प्रयास गर्नुहोस्।",
   "Too many checks. Please try again in a few minutes.": "छोटो समयमा धेरै पटक प्रयास भयो। कृपया केही मिनेटपछि फेरि प्रयास गर्नुहोस्।",
   "We could not find a booking with that reference and phone number": "यो बुकिङ नम्बर र फोन नम्बर मिल्ने कुनै बुकिङ भेटिएन",
@@ -127,8 +128,8 @@ export const WORDS = {
   "Please enter a valid email address": "कृपया सही इमेल ठेगाना लेख्नुहोस्",
   "Please enter a valid phone number": "कृपया सही फोन नम्बर लेख्नुहोस्",
   "Please write a message of at least # characters": "सन्देश कम्तीमा # अक्षरको हुनुपर्छ",
-  "Thank you! We will reply to you soon.": "धन्यवाद! सन्देश प्राप्त भयो। हामी चाँडै जवाफ दिनेछौं।",
-  "Thank you! You are subscribed to our offers.": "धन्यवाद! अबदेखि हाम्रा सूचना र छुटको जानकारी इमेलमा पाउनुहुनेछ।",
+  "Thank you! We will reply to you soon.": "धन्यवाद! सन्देश प्राप्त भयो। हामी चाँडै जवाफ दिनेछौँ।",
+  "Thank you! You are subscribed to our offers.": "धन्यवाद! अबदेखि चाडपर्व, विशेष कार्यक्रम र छुटसम्बन्धी जानकारी इमेलमा पाउनुहुनेछ।",
   "Please choose from # to # stars": "कृपया # देखि # सम्म तारा छान्नुहोस्",
   "Please write at least # characters": "प्रतिक्रिया कम्तीमा # अक्षरको हुनुपर्छ",
   "You can write a review after your stay": "बसाइ सकिएपछि मात्र प्रतिक्रिया लेख्न सकिन्छ",
@@ -140,24 +141,24 @@ export const WORDS = {
   "Please enter how many people, from # to #": "सहभागीको सङ्ख्या # देखि # सम्म हुनुपर्छ",
   "Please enter how many days, from # to #": "दिनको सङ्ख्या # देखि # सम्म हुनुपर्छ",
   "Enquiry sent": "विवरण पठाइयो",
-  "Thank you! We will call you soon about your group.": "धन्यवाद! कार्यक्रमबारे कुरा गर्न हामी चाँडै फोन गर्नेछौं।",
+  "Thank you! We will call you soon about your group.": "धन्यवाद! कार्यक्रमबारे कुरा गर्न हामी चाँडै फोन गर्नेछौँ।",
 
   // Chat
-  "Namaste! Welcome to Mansarovar. How can we help you?": "नमस्ते! मानसरोवर गेस्ट हाउसबारे के जान्न चाहनुहुन्छ?",
+  "Namaste! Welcome to Mansarovar. How can we help you?": "नमस्कार! मानसरोवर गेस्ट हाउसमा स्वागत छ। कोठा, खानाको मेनु, सुविधा वा बुकिङसम्बन्धी जानकारी चाहिए सोध्नुहोस्।",
   "Typing...": "जवाफ लेखिँदैछ...",
   "Rooms and price": "कोठा र मूल्य",
   "Food menu": "खानाको मेनु",
   "Where are you?": "गेस्ट हाउस कहाँ छ?",
   "How do I book?": "कोठा कसरी बुक गर्ने?",
-  "One room, per night": "एक कोठा, प्रतिरात",
-  "We have # comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security.": "यहाँ # वटा कोठा छन्। बाथरुम साझा प्रयोगका हुन्। Wi-Fi सुविधा र परिसरमा सीसीटीभी निगरानी छ।",
+  "One room, per night": "प्रतिरातको कोठा भाडा",
+  "We have # comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security.": "गेस्ट हाउसमा @वटा कोठा छन्। बाथरुम साझा प्रयोगका हुन्। Wi-Fi सुविधा र परिसरमा सीसीटीभी निगरानी छ।",
   "Please call # for today's room price.": "कोठाको हालको मूल्य बुझ्न # मा फोन गर्नुहोस्।",
   "On our menu:": "मेनुमा यी परिकार छन्:",
   "The Food menu page has every dish.": "पूरा सूची खानाको मेनु पृष्ठमा हेर्न सकिन्छ।",
-  "The Contact page has a Google Maps link. If you are not sure of the way, call us on # and we will guide you.": "सम्पर्क पृष्ठमा Google Maps को लिङ्क छ। बाटो पत्ता नलागे # मा फोन गर्नुहोस्।",
-  "Open Book your stay and send us your dates. It is a request: we check that a room is free, then call you to confirm. You pay nothing online.": "“कोठा बुक गर्नुहोस्” पृष्ठबाट आगमन र प्रस्थान मिति पठाउनुहोस्। त्यो अनुरोध मात्र हो; कोठा खाली भए हामी फोन गरेर बुकिङ पक्का गर्छौं। अनलाइन भुक्तानी गर्नु पर्दैन।",
+  "The Contact page has a Google Maps link. If you are not sure of the way, call us on # and we will guide you.": "सम्पर्क पृष्ठमा Google Maps को लिङ्क छ। बाटोबारे अन्योल भए # मा फोन गर्नुहोस्।",
+  "Open Book your stay and send us your dates. It is a request: we check that a room is free, then call you to confirm. You pay nothing online.": "“कोठा बुक गर्नुहोस्” पृष्ठबाट आगमन र प्रस्थान मिति पठाउनुहोस्। त्यो बुकिङको अनुरोध मात्र हो। कोठाको उपलब्धता जाँच गरेर हामी फोन गर्छौँ, त्यसपछि मात्र बुकिङ पक्का हुन्छ। अनलाइन भुक्तानी गर्नु पर्दैन।",
   "I am not sure about that.": "यसबारे मसँग पक्का जानकारी छैन।",
-  "Please call or WhatsApp us on #, and we will be happy to help.": "कृपया # मा फोन गर्नुहोस् वा WhatsApp मा सन्देश पठाउनुहोस्।",
+  "Please call or WhatsApp us on #, and we will be happy to help.": "थप जानकारीका लागि # मा फोन वा WhatsApp मार्फत सम्पर्क गर्न सक्नुहुन्छ।",
 };
 
 // Phone numbers stay in 0-9, so they are easy to dial. Other numbers become Nepali.
@@ -165,8 +166,9 @@ export function translate(words, text) {
   const numbers = text.match(/\d+/g) || [];
   const key = text.replace(/\d+/g, "#");
   if (!Object.hasOwn(words, key)) return undefined;
-  return words[key].replace(/#/g, () => {
+  return words[key].replace(/[#@]/g, (sign) => {
     const number = numbers.shift();
+    if (sign === "@" && COUNTS[number]) return COUNTS[number];
     return number.length > 6 ? number : digits(number);
   });
 }
