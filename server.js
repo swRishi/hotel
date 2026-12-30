@@ -307,7 +307,7 @@ app.use("/api/admin", (req, res, next) => {
 app.use("/api", (req, res, next) => {
   if (dbReady()) return next();
   res.set("Retry-After", "5");
-  res.status(503).json({ error: "Our reservation system is starting. Please try again in a moment." });
+  res.status(503).json({ error: "The booking system is starting. Please try again in a moment." });
 });
 
 app.post("/api/bookings", publicLimiter, wrap(async (req, res) => {
@@ -388,7 +388,7 @@ app.post("/api/reviews", statusLimiter, wrap(async (req, res) => {
     if (err.code !== 11000) throw err;
     return res.status(409).json({ error: "You have already sent a review for this stay" });
   }
-  res.status(201).json({ message: "Dhanyabad! Your review is sent. It appears on the website after we have read it." });
+  res.status(201).json({ message: "Thank you! We have received your review. It will appear on the website after we have read it." });
 }));
 
 app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
@@ -432,8 +432,8 @@ app.post("/api/groups", publicLimiter, wrap(async (req, res) => {
   if (name.length < 2) errors.push("Please enter your name");
   if (!PHONE_RE.test(phone)) errors.push("Please enter a valid phone number");
   if (!isDate(date) || date < todayNepal()) errors.push("Please choose a date from today onwards");
-  if (!Number.isInteger(people) || people < 1 || people > 500) errors.push("Please enter how many people, from 1 to 500");
-  if (!Number.isInteger(days) || days < 1 || days > 60) errors.push("Please enter how many days, from 1 to 60");
+  if (!Number.isInteger(people) || people < 1 || people > 500) errors.push("Please enter the number of participants, from 1 to 500");
+  if (!Number.isInteger(days) || days < 1 || days > 60) errors.push("Please enter the number of days, from 1 to 60");
   if (errors.length) return res.status(400).json({ error: errors.join(". ") });
 
   const saved = await Message.create({
@@ -448,7 +448,7 @@ app.post("/api/groups", publicLimiter, wrap(async (req, res) => {
       notes && `Notes: ${notes}`,
     ].filter(Boolean).join("\n"),
   });
-  res.status(201).json({ message: "Thank you! We will call you soon about your group." });
+  res.status(201).json({ message: "Thank you! We will call you soon to discuss your event." });
   notifyMessage(saved);
 }));
 
@@ -464,7 +464,7 @@ app.post("/api/subscribe", publicLimiter, wrap(async (req, res) => {
   } catch (err) {
     if (err.code !== 11000) throw err; // already subscribed: treat as success
   }
-  res.status(201).json({ message: "Thank you! You are subscribed to our offers." });
+  res.status(201).json({ message: "Thank you! You will now receive our news and offers by email." });
 }));
 
 // ---------- Admin auth ----------

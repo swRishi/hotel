@@ -21,7 +21,7 @@ export const SITE = {
   // Shown on the Business details page once filled in, for example "123456789"
   pan: "609104444",
   registration: null,
-  address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
+  address: "Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Mansarovar+Guest+House+Chhedagad+Jajarkot",
 
@@ -29,7 +29,7 @@ export const SITE = {
     count: 5,
     price: null, // per room, per night
     highlights: [
-      "Shared clean bathroom",
+      "Clean shared bathrooms",
       "Wi-Fi access",
       "CCTV security",
       "Peaceful surroundings",
@@ -37,8 +37,8 @@ export const SITE = {
   },
 
   purposes: [
-    "Holiday or vacation",
-    "Municipality or office work",
+    "Holiday",
+    "Municipal or office work",
     "Seminar or meeting",
     "Family or group visit",
     "Other",
@@ -53,46 +53,46 @@ export const SITE = {
   facilities: [
     {
       title: "Five Comfortable Rooms",
-      text: "Peaceful rooms with clean shared bathrooms, lovely for families, groups and solo travellers.",
+      text: "Comfortable rooms for families, groups and solo travellers. Bathrooms are shared.",
     },
     {
       title: "Indoor and Outdoor Dining",
-      text: "Eat in our indoor dining hall, or sit outside and enjoy a lovely view of the river with your meal.",
+      text: "Dine in our indoor hall, or sit outside and enjoy the river view with your meal.",
     },
     {
       title: "Seminar Hall",
-      text: "A welcoming hall for your meetings, trainings and gatherings.",
+      text: "A hall for meetings, training sessions and group events.",
     },
     {
       title: "Wi-Fi and CCTV",
-      text: "Stay connected, and rest easy with CCTV security.",
+      text: "Wi-Fi is available for guests, and the premises have CCTV security.",
     },
     {
-      title: "Attached Shop",
-      text: "Everyday items close at hand, right inside the guest house.",
+      title: "On-site Shop",
+      text: "Everyday essentials are available at the guest house's own shop.",
     },
     {
       title: "Central Location",
-      text: "In the municipality centre, so your work and official visits are close by.",
+      text: "We are in the centre of the municipality, which is convenient for guests visiting on official work.",
     },
   ],
 
   activities: [
     {
-      title: "Campfire Nights",
-      text: "Share stories and laughter around a warm fire under the evening sky.",
+      title: "Campfire Evenings",
+      text: "Relax around the fire and talk with family and friends under the open sky.",
     },
     {
       title: "River Fishing",
-      text: "Spend a relaxed day fishing in the river near the guest house.",
+      text: "Spend your free time fishing in the river near the guest house. Please ask us about river conditions and local rules first.",
     },
     {
       title: "River Swimming",
-      text: "Cool off in the fresh, natural river.",
+      text: "Enjoy a swim in the river in warm weather. Please ask us about the current and water conditions first.",
     },
     {
       title: "Short or Long Stays",
-      text: "Come for a weekend or stay longer. You are always welcome.",
+      text: "Whether your stay is short or long, you are welcome here.",
     },
   ],
 
@@ -101,38 +101,38 @@ export const SITE = {
     {
       category: "Khana Sets",
       items: [
-        { name: "Veg Khana Set", price: null },
+        { name: "Vegetarian Khana Set", price: null },
         { name: "Chicken Khana Set", price: null },
         { name: "Fish Khana Set", price: null },
         { name: "Egg Khana Set", price: null },
       ],
     },
     {
-      category: "Roti and Tarkari",
+      category: "Roti and Curry",
       items: [
-        { name: "Roti Tarkari", price: null },
-        { name: "Roti Fish Curry", price: null },
-        { name: "Roti Chicken Curry", price: null },
-        { name: "Roti Omelette", price: null },
+        { name: "Roti with Vegetable Curry", price: null },
+        { name: "Roti with Fish Curry", price: null },
+        { name: "Roti with Chicken Curry", price: null },
+        { name: "Roti with Omelette", price: null },
       ],
     },
     {
-      category: "Khaja and Snacks",
+      category: "Snacks",
       items: [
         { name: "Chana", price: null },
-        { name: "Chana Anda", price: null },
+        { name: "Chana with Egg", price: null },
         { name: "Samosa", price: null },
-        { name: "Pakoda", price: null },
-        { name: "Chauchau Sadheko", price: null },
-        { name: "Aloo Fry", price: null },
+        { name: "Pakora", price: null },
+        { name: "Spicy Noodle Salad", price: null },
+        { name: "Fried Potatoes", price: null },
       ],
     },
     {
-      category: "Momo, Chowmein and Rice",
+      category: "Momo, Chowmein and Fried Rice",
       items: [
-        { name: "Veg Chowmein", price: null },
+        { name: "Vegetable Chowmein", price: null },
         { name: "Chicken Chowmein", price: null },
-        { name: "Veg Momo", price: null },
+        { name: "Vegetable Momo", price: null },
         { name: "Chicken Momo", price: null },
         { name: "Fried Rice", price: null },
       ],

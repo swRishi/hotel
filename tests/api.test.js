@@ -26,7 +26,7 @@ test("every page in the sitemap opens, unknown pages give 404", async () => {
   assert.equal((await call("GET", "/nope")).status, 404);
   const lost = await call("GET", "/ne/nope");
   assert.equal(lost.status, 404);
-  assert.match(lost.data, /<html lang="ne">/);
+  assert.match(lost.data, /<html lang="ne" translate="no">/);
   assert.equal((await call("GET", "/api/nope")).status, 404);
 });
 
@@ -124,7 +124,7 @@ test("staff are warned before confirming more rooms than exist", async () => {
 
 test("menu and prices saved by staff show on the website", async () => {
   const before = (await call("GET", "/api/site")).data;
-  assert.equal(before.menu[0].items[0].name, "Veg Khana Set");
+  assert.equal(before.menu[0].items[0].name, "Vegetarian Khana Set");
   const menu = [{ category: "खाना", items: [{ name: "Mutton <b>curry</b>", note: "", price: 450 }, { name: "दाल भात", note: "Set", price: null }] }];
   assert.equal((await admin("PUT", "/api/admin/settings", { notice: "Hello", roomPrice: 123, menu })).status, 200);
   const { data } = await call("GET", "/api/site");

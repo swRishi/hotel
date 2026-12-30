@@ -121,4 +121,4 @@ nav b { background: var(--terracotta); color: #fff; border-radius: 99px; padding
 [data-theme="dark"] .confirmed { background: #1d4a2f; color: #cfe8d6; }
 [data-theme="dark"] .cancelled { background: #502420; color: #ffd3cb; }
 [data-theme="dark"] .completed { background: #3a443d; color: #e3e4de; }
-@media (max-width: 480px) { .top strong span { display: none; } .top { gap: .5rem; } }
+@media (max-width: 480px) { .top strong span { display: none; } .top { gap: .5rem; padding-inline: 1rem; } .top strong { font-size: 1.1rem; } .top-actions { gap: .5rem; font-size: .9rem; } .top button { padding-inline: .6rem; } }

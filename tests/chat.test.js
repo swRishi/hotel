@@ -36,7 +36,7 @@ test("the chat asks Gemini with our facts, and survives its failures", async () 
     const { url, key, body } = seen[0];
     assert.match(url, /^\/models\/gemini-[\w.-]+:generateContent$/);
     assert.equal(key, "test-key");
-    assert.match(body.systemInstruction.parts[0].text, /Rooms: 5\. .*Shared clean bathroom/);
+    assert.match(body.systemInstruction.parts[0].text, /Rooms: 5\. .*Clean shared bathroom/);
     assert.ok(!JSON.stringify(body.contents).includes("9800000001"));
     status = 429;
     assert.equal((await ask(hello)).status, 502);

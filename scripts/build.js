@@ -76,9 +76,10 @@ function layout(site, page, { version, apiBase }) {
     `<a href="${href}"${href === page.path ? ' aria-current="page"' : ""}>${text}</a>`).join("");
   const booking = page.path.startsWith("/booking/");
   return `<!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
@@ -124,10 +125,10 @@ ${page.body}
   <div class="rail" aria-hidden="true"></div>
   <div class="wrap foot-in">
     <div><p class="brand">Mansarovar <span>Guest House</span></p><p>${esc(site.address)}</p></div>
-    <div><h2>Talk to us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
+    <div><h2>Contact us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
       <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.instagram)}" target="_blank" rel="noopener">Instagram</a><br><a href="mailto:${esc(site.email)}">Email</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
     <nav aria-label="Footer"><h2>Explore</h2>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
-    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/groups/">Groups and seminars</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/business/">Business details</a></nav>
+    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/groups/">Groups and seminars</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms and conditions</a><a href="/business/">Business details</a></nav>
   </div>
   <p class="wrap copy">&copy; ${new Date().getFullYear()} ${esc(site.name)}</p>
 </footer>
@@ -138,7 +139,7 @@ ${booking ? "" : `<nav class="bar" aria-label="Quick contact"><a href="${tel}">C
   <div class="chat-log" role="log" aria-live="polite" tabindex="0"></div>
   <div class="chat-quick"></div>
   <form><label><span class="sr">Your question</span><input name="message" maxlength="400" autocomplete="off" placeholder="Type your question"></label><button class="btn btn-main" type="submit">Send</button></form>
-  <p class="chat-note">AI helper for adults. It can make mistakes. Please do not share private details. <a href="/privacy/">Privacy</a></p>
+  <p class="chat-note">This AI assistant is for adults. Its answers may contain mistakes. Please do not share private information. <a href="/privacy/">Privacy</a></p>
 </section>
 </body>
 </html>
