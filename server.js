@@ -19,6 +19,7 @@ import { notifyBooking, notifyMessage } from "./lib/notify.js";
 import { toCsv } from "./lib/csv.js";
 import { monthOfRooms, roomsFree } from "./lib/rooms.js";
 import { visitorKey } from "./lib/visitor.js";
+import { cleanPhone } from "./lib/phone.js";
 import { matchStep, newSecret } from "./lib/totp.js";
 import { askGemini, chatEnabled, readTurns } from "./lib/chat.js";
 
@@ -171,14 +172,16 @@ const PHONE_RE = /^\+?\d{7,15}$/;
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-const clean = (value, max = 200) =>
-  typeof value === "string" ? value.trim().slice(0, max) : "";
+// Invisible control characters, and marks that turn text around to disguise it,
+// are taken out. cleanText keeps line breaks; clean gives one line.
+const HIDDEN = /[\u0000-\u0009\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
+const cleanText = (value, max) =>
+  typeof value === "string" ? value.replace(/\r\n?/g, "\n").replace(HIDDEN, " ").trim().slice(0, max) : "";
+const clean = (value, max = 200) => cleanText(value, max).replace(/\n/g, " ");
 
 const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 const REFERENCE_RE = /^MG-[0-9A-F]{6}$/;
-const lastDigits = (phone) => phone.replace(/\D/g, "").slice(-10);
-
-const normPhone = (value) => value.replace(/[\s-]/g, "");
+const lastDigits = (phone) => cleanPhone(phone).replace(/\D/g, "").slice(-10);
 
 const isBot = (body) => clean(body?.website, 100) !== ""; // hidden honeypot field
 
@@ -190,6 +193,13 @@ const isDate = (value) => {
   const date = new Date(`${value}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 };
+
+const MAX_NIGHTS = 60;
+const lastDate = () => {
+  const today = todayNepal();
+  return `${Number(today.slice(0, 4)) + 2}${today.slice(4)}`;
+};
+const nightsBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
 
 const makeReference = () => "MG-" + crypto.randomBytes(3).toString("hex").toUpperCase();
 
@@ -204,14 +214,14 @@ const cookieOptions = (maxAge) => ({
 function validateBooking(body) {
   const errors = [];
   const name = clean(body.name, 100);
-  const phone = normPhone(clean(body.phone, 20));
+  const phone = cleanPhone(clean(body.phone, 20));
   const email = clean(body.email, 254).toLowerCase();
   const checkIn = clean(body.checkIn, 10);
   const checkOut = clean(body.checkOut, 10);
   const guests = Number(body.guests);
   const rooms = Number(body.rooms);
   const purpose = SITE.purposes.includes(body.purpose) ? body.purpose : "Other";
-  const message = clean(body.message, 1000);
+  const message = cleanText(body.message, 1000);
 
   if (name.length < 2) errors.push("Please enter your name");
   if (!PHONE_RE.test(phone)) errors.push("Please enter a valid phone number");
@@ -222,6 +232,10 @@ function validateBooking(body) {
     errors.push("Check-in date cannot be in the past");
   } else if (checkOut <= checkIn) {
     errors.push("Check-out must be after check-in");
+  } else if (checkIn > lastDate()) {
+    errors.push("Please choose dates within the next two years");
+  } else if (nightsBetween(checkIn, checkOut) > MAX_NIGHTS) {
+    errors.push(`For a stay of more than ${MAX_NIGHTS} nights, please call us`);
   }
   if (!Number.isInteger(guests) || guests < 1 || guests > 30) {
     errors.push("Number of guests must be between 1 and 30");
@@ -263,6 +277,7 @@ const adminDelete = (Model, label) =>
   wrap(async (req, res) => {
     const removed = await Model.findByIdAndDelete(req.params.id);
     if (!removed) return res.status(404).json({ error: `${label} not found` });
+    forgetSite();
     res.json({ ok: true });
   });
 
@@ -274,13 +289,28 @@ app.get("/api/health", (req, res) => {
   res.status(dbReady() ? 200 : 503).json({ ok: dbReady() });
 });
 
+// Many pages ask for this, so the answer is kept for 30 seconds. A crowd of
+// visitors then costs one database read, not thousands.
+let siteAnswer = null;
+const forgetSite = () => { siteAnswer = null; };
+
 app.get("/api/site", wrap(async (req, res) => {
-  const settings = dbReady() ? await Settings.findById("site").lean() : null;
-  const reviews = dbReady()
-    ? await Review.find({ status: "shown" }).sort({ stayed: -1 }).limit(6).select("-_id name stars text stayed").lean()
-    : [];
-  res.set("Cache-Control", settings ? "public, max-age=60" : "no-store");
-  res.json({ ...siteWithSettings(SITE, settings), reviews });
+  if (!dbReady()) {
+    res.set("Cache-Control", "no-store");
+    return res.json({ ...siteWithSettings(SITE, null), reviews: [] });
+  }
+  if (!siteAnswer || siteAnswer.until < Date.now()) {
+    const data = Promise.all([
+      Settings.findById("site").lean(),
+      Review.find({ status: "shown" }).sort({ stayed: -1 }).limit(6).select("-_id name stars text stayed").lean(),
+    ]).then(([settings, reviews]) => ({ ...siteWithSettings(SITE, settings), reviews }));
+    const answer = { until: Date.now() + 30000, data };
+    data.catch(() => { if (siteAnswer === answer) forgetSite(); });
+    siteAnswer = answer;
+  }
+  const data = await siteAnswer.data;
+  res.set("Cache-Control", "public, max-age=30");
+  res.json(data);
 }));
 
 // If the AI is off, busy or slow, the chat window falls back to its own answers
@@ -374,7 +404,7 @@ app.post("/api/reviews", statusLimiter, wrap(async (req, res) => {
   if (booking.status !== "completed") return res.status(403).json({ error: "You can write a review after your stay" });
 
   const name = clean(req.body.name, 60);
-  const text = clean(req.body.text, 600);
+  const text = cleanText(req.body.text, 600);
   const stars = Number(req.body.stars);
   const errors = [];
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) errors.push("Please choose from 1 to 5 stars");
@@ -397,9 +427,9 @@ app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
 
   const name = clean(body.name, 100);
   const email = clean(body.email, 254).toLowerCase();
-  const phone = normPhone(clean(body.phone, 20));
+  const phone = cleanPhone(clean(body.phone, 20));
   const subject = clean(body.subject, 150) || "General enquiry";
-  const message = clean(body.message, 2000);
+  const message = cleanText(body.message, 2000);
 
   const errors = [];
   if (name.length < 2) errors.push("Please enter your name");
@@ -419,19 +449,20 @@ app.post("/api/groups", publicLimiter, wrap(async (req, res) => {
   if (isBot(body)) return res.status(201).json({ message: "Thank you! We will reply soon." });
 
   const name = clean(body.name, 100);
-  const phone = normPhone(clean(body.phone, 20));
+  const phone = cleanPhone(clean(body.phone, 20));
   const organisation = clean(body.organisation, 120);
   const kind = SITE.groups.kinds.includes(body.kind) ? body.kind : "Other";
   const date = clean(body.date, 10);
   const people = Number(body.people);
   const days = Number(body.days);
   const needs = SITE.groups.needs.filter((need, i) => body[`need${i}`] === "yes");
-  const notes = clean(body.message, 1000);
+  const notes = cleanText(body.message, 1000);
 
   const errors = [];
   if (name.length < 2) errors.push("Please enter your name");
   if (!PHONE_RE.test(phone)) errors.push("Please enter a valid phone number");
   if (!isDate(date) || date < todayNepal()) errors.push("Please choose a date from today onwards");
+  else if (date > lastDate()) errors.push("Please choose dates within the next two years");
   if (!Number.isInteger(people) || people < 1 || people > 500) errors.push("Please enter the number of participants, from 1 to 500");
   if (!Number.isInteger(days) || days < 1 || days > 60) errors.push("Please enter the number of days, from 1 to 60");
   if (errors.length) return res.status(400).json({ error: errors.join(". ") });
@@ -627,10 +658,20 @@ app.put("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
     { $set: { notice: clean(req.body.notice, 240), menu, prices } },
     { upsert: true, runValidators: true }
   );
+  forgetSite();
   res.json({ ok: true });
 }));
 
-app.patch("/api/admin/bookings/:id", requireAdmin, wrap(async (req, res) => {
+// Status changes wait for each other, so two people who confirm at the same
+// moment cannot both be given the last free room
+let lastChange = Promise.resolve();
+const oneAtATime = (work) => {
+  const result = lastChange.then(work);
+  lastChange = result.catch(() => {});
+  return result;
+};
+
+app.patch("/api/admin/bookings/:id", requireAdmin, wrap((req, res) => oneAtATime(async () => {
   const status = req.body?.status;
   if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
 
@@ -650,7 +691,7 @@ app.patch("/api/admin/bookings/:id", requireAdmin, wrap(async (req, res) => {
   const updated = await Booking.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" }).lean();
   if (!updated) return res.status(404).json({ error: "Booking not found" });
   res.json(updated);
-}));
+})));
 
 app.delete("/api/admin/bookings/:id", requireAdmin, adminDelete(Booking, "Booking"));
 
@@ -692,6 +733,7 @@ app.patch("/api/admin/reviews/:id", requireAdmin, wrap(async (req, res) => {
   if (!REVIEW_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
   const updated = await Review.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" }).lean();
   if (!updated) return res.status(404).json({ error: "Review not found" });
+  forgetSite();
   res.json(updated);
 }));
 
@@ -712,6 +754,13 @@ app.use((err, req, res, next) => {
   if (err.name === "ValidationError") {
     return res.status(400).json({ error: Object.values(err.errors).map((e) => e.message).join(". ") });
   }
+  // The database dropped out. 503 tells the booking form to wait and try again.
+  if (/^Mongo(ose)?(Network|ServerSelection|NotConnected|Topology|Pool)/.test(err.name)) {
+    console.error("Database problem:", err.name);
+    return res.status(503).set("Retry-After", "5").json({ error: "The booking system is starting. Please try again in a moment." });
+  }
+  // A broken address or an unreadable request is the sender's mistake, not ours
+  if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: "Invalid request" });
   console.error(err);
   res.status(500).json({ error: "Something went wrong. Please call us directly." });
 });

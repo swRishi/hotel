@@ -11,6 +11,8 @@ const hello = [{ role: "user", text: "Do you have momo? Call me on 9800000001" }
 test("private details are removed and bad input is refused", () => {
   assert.equal(hidePrivate("I am a@b.com, +977 980-0000001"), "I am [email], [number]");
   assert.equal(hidePrivate("from 2027-01-03, room 1500"), "from 2027-01-03, room 1500");
+  assert.equal(hidePrivate("मेरो नम्बर ९८६८२९९५५३ हो"), "मेरो नम्बर [number] हो");
+  assert.equal(hidePrivate("५ कोठा, २०२७-०१-०३"), "५ कोठा, २०२७-०१-०३");
   assert.equal(readTurns("x"), null);
   assert.equal(readTurns([{ role: "model", text: "hi" }]), null);
   assert.equal(readTurns([{ role: "user", text: "a".repeat(5000) }])[0].text.length, 400);

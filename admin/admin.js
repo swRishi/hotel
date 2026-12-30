@@ -40,7 +40,7 @@ async function api(path, method = "GET", body) {
     method,
     headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
     body: body && JSON.stringify(body),
-  });
+  }).catch(() => { throw new Error("No connection. Please check the internet and try again."); });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== "login") {
     showLogin(path === "me" ? "" : "Your session has ended. Please log in again.");

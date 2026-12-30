@@ -6,6 +6,7 @@ export function openChat({ api, site, panel, button, t }) {
   const input = form.elements.message;
   const send = form.querySelector("button");
   const turns = [];
+  log.replaceChildren();
 
   // Google's free plan may not serve guests in Europe, so they get our own answers only
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
