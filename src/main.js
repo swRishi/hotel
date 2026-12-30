@@ -87,7 +87,7 @@ function showSaved({ currency, notice, roomPrice, menu }) {
   const row = (item) => {
     const dish = node("span", "dish", item.name);
     if (item.note) dish.append(" ", node("small", "", item.note));
-    return node("li", "", dish, node("span", "price", money(item.price)));
+    return node("li", "", dish, ...(item.price == null ? [] : [node("span", "price", money(item.price))]));
   };
   const rows = (items) => node("ul", "menu", ...items.map(row));
 

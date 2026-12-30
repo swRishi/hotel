@@ -13,18 +13,19 @@ export function links(site) {
   };
 }
 
+const WIDTHS = [640, 1000, 1600, 2400];
 const PHOTO = {
-  guesthouse: { widths: [480, 800, 1200], w: 1200, h: 748, alt: "The timber balcony and Nepali signboard of Mansarovar Guest House, with yellow walls and forested hills behind" },
-  village: { widths: [480, 800, 1200, 1600, 2126], w: 2126, h: 976, alt: "The village seen from the hillside above, with houses among green terraced fields beside a river" },
+  "hotel-current": { w: 3344, h: 1882, alt: "Mansarovar Guest House, a two-storey yellow building with red timber posts, a balcony and its Nepali signboard, with forested hills behind" },
+  "village-hd": { w: 2800, h: 1285, alt: "The village seen from the hillside above, with houses among green terraced fields beside a river" },
 };
 
 export function photo(name, sizes, { priority = false, className = "" } = {}) {
   const p = PHOTO[name];
-  const set = (type) => p.widths.map((w) => `/assets/img/${name}-${w}.${type} ${w}w`).join(", ");
+  const set = (type) => WIDTHS.map((w) => `/assets/img/${name}-${w}.${type} ${w}w`).join(", ");
   return `<picture${className ? ` class="${className}"` : ""}>
   <source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">
   <source type="image/webp" srcset="${set("webp")}" sizes="${sizes}">
-  <img src="/assets/img/${name}-1200.jpg" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>
+  <img src="/assets/img/${name}-1600.jpg" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>
 </picture>`;
 }
 
@@ -33,7 +34,7 @@ const price = (site, value) =>
 
 // main.js builds the same row in the browser when staff have changed the menu
 const menuRow = (site, item) =>
-  `<li><span class="dish">${esc(item.name)}${item.note ? ` <small>${esc(item.note)}</small>` : ""}</span>${price(site, item.price)}</li>`;
+  `<li><span class="dish">${esc(item.name)}${item.note ? ` <small>${esc(item.note)}</small>` : ""}</span>${item.price == null ? "" : price(site, item.price)}</li>`;
 
 const list = (items, className) =>
   `<ul class="${className}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
@@ -108,7 +109,7 @@ export function pages(site) {
       <a class="btn btn-line-light" ${wa}>WhatsApp us</a>
     </div>
   </div>
-  ${photo("guesthouse", "(min-width: 900px) 64vw, 100vw", { priority: true, className: "hero-photo" })}
+  ${photo("hotel-current", "(min-width: 900px) 64vw, 100vw", { priority: true, className: "hero-photo" })}
 </section>
 <div class="rail" aria-hidden="true"></div>
 
@@ -147,7 +148,7 @@ export function pages(site) {
 </section>
 
 <figure class="village">
-  ${photo("village", "100vw")}
+  ${photo("village-hd", "100vw")}
   <figcaption class="wrap"><h2>Discover our beautiful valley</h2><p>Green terraced fields, a clear river and hills on every side. <a href="/experiences/">What you can do here</a></p></figcaption>
 </figure>
 
@@ -173,7 +174,7 @@ ${bookingBand(site)}`,
       description: "Mansarovar Guest House is a beautiful, peaceful riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
       heading: "About us",
       body: `${pageHead("About us", "A beautiful, peaceful place to stay by the river in Managhat, in the centre of Chhedagad municipality.")}
-<div class="wrap">${photo("guesthouse", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
+<div class="wrap">${photo("hotel-current", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}<p class="fine">Photo edited to show the guest house as it looks today.</p></div>
 <section class="section wrap split">
   <h2>Every guest is family</h2>
   <div class="prose">
@@ -230,9 +231,8 @@ ${bookingBand(site)}`,
       title: "Food and drinks menu | Mansarovar Guest House, Chhedagad",
       description: "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served in an open riverside dining space in Chhedagad, Jajarkot.",
       heading: "Food and drinks",
-      body: `${pageHead("Food and drinks", "Hearty khana, hot tea and cold drinks, served fresh beside the river.")}
+      body: `${pageHead("Food and drinks", `Hearty khana, hot tea and cold drinks, served fresh beside the river. Call <a href="${tel}">${site.phones[0]}</a> for today's prices.`)}
 <div class="wrap menus after-head" id="fullMenu">${menuBlocks(site)}</div>
-<section class="section wrap"><p class="note">Dishes and prices can change with the season. Call <a href="${tel}">${site.phones[0]}</a> to check today's menu.</p></section>
 ${bookingBand(site)}`,
     },
     {
@@ -241,7 +241,7 @@ ${bookingBand(site)}`,
       description: "Campfires, river fishing and swimming beside Mansarovar Guest House in the village of Chhedagad-12, Jajarkot, Karnali Province.",
       heading: "Things to do",
       body: `${pageHead("Things to do", "Sunny days by the river, warm evenings around the fire.")}
-<figure class="village village-first">${photo("village", "100vw", { priority: true })}</figure>
+<figure class="village village-first">${photo("village-hd", "100vw", { priority: true })}</figure>
 <section class="section wrap">${pairs(site.activities)}
 <p class="note">Rivers change quickly, especially after rain. Ask us about the water before you swim or fish, and keep children close.</p></section>
 ${bookingBand(site)}`,
