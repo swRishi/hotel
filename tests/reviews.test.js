@@ -50,3 +50,30 @@ test("strangers cannot read or change reviews", async () => {
   assert.equal((await call("GET", "/api/admin/reviews", undefined, none)).status, 401);
   assert.equal((await call("PATCH", "/api/admin/reviews/000000000000000000000000", { status: "shown" }, none)).status, 401);
 });
+
+test("a group enquiry needs a phone number, not an email, and reaches the staff", async () => {
+  const good = { name: "Hari", phone: "9833333333", kind: "Training", date: day(10), days: "2", people: "25", need0: "yes", need2: "yes", organisation: "Test office", message: "=1+1" };
+  for (const bad of [{ phone: "12" }, { date: day(-3) }, { date: "2027-02-31" }, { people: "0" }, { people: "2.5" }, { days: { $gt: 1 } }, { name: "" }]) {
+    assert.equal((await call("POST", "/api/groups", { ...good, ...bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await call("POST", "/api/groups", { ...good, kind: "<b>x</b>", email: "x@y.zz", read: true })).status, 201);
+  const saved = (await call("GET", "/api/admin/messages")).data.find((m) => m.phone === good.phone);
+  assert.equal(saved.subject, "Group enquiry");
+  assert.equal(saved.read, false);
+  assert.equal(saved.email, "");
+  assert.match(saved.message, /Type: Other\nStart date: .*\nDays: 2\nPeople: 25\nNeeds: Hall, Meals/);
+});
+
+test("the calendar counts confirmed rooms per night", async () => {
+  const { data: { reference } } = await call("POST", "/api/bookings", { name: "Calendar Guest", phone, checkIn: day(200), checkOut: day(202), guests: 2, rooms: 2 });
+  const booking = (await call("GET", "/api/admin/bookings")).data.find((b) => b.reference === reference);
+  const night = async (n) => (await call("GET", `/api/admin/calendar?month=${day(n).slice(0, 7)}`)).data.days.find((d) => d.day === day(n));
+  assert.equal((await night(200)).free, 5, "a request does not take a room");
+  assert.equal((await night(200)).stays[0].reference, reference);
+  await call("PATCH", `/api/admin/bookings/${booking._id}`, { status: "confirmed" });
+  assert.equal((await night(200)).free, 3);
+  assert.equal((await night(201)).free, 3);
+  assert.equal((await night(202)).free, 5, "the check-out day is free again");
+  assert.equal((await call("GET", "/api/admin/calendar?month=2027-13")).status, 400);
+  assert.equal((await call("GET", "/api/admin/calendar?month=2027-01", undefined, { Cookie: "" })).status, 401);
+});
