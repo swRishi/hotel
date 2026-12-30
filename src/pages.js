@@ -158,6 +158,12 @@ export function pages(site) {
   <p><a class="more" href="/facilities/">All facilities</a></p>
 </section>
 
+<section class="section wrap" id="reviews" hidden>
+  <h2>What our guests say</h2>
+  <div class="reviews"></div>
+  <p class="fine">Only guests who booked here and finished their stay can write a review.</p>
+</section>
+
 <section class="section tint">
   <div class="wrap split">
     <div><h2>Easy to find, happy to welcome you</h2><p>${esc(site.address)}</p>
@@ -260,7 +266,7 @@ ${bookingBand(site)}`,
       ${field("Check-out", '<input name="checkOut" type="date" required>')}
       <div class="field"><label for="guests">Guests</label><span class="stepper"><button type="button" data-step="-1" aria-label="One guest fewer">&minus;</button><input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="30" value="2" required><button type="button" data-step="1" aria-label="One more guest">+</button></span></div>
       ${field("Rooms", `<select name="rooms" required>${Array.from({ length: site.rooms.count }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select>`)}
-      ${field("Reason for your visit", `<select name="purpose">${site.purposes.map((p) => `<option>${esc(p)}</option>`).join("")}</select>`, { full: true })}
+      ${field("Reason for your visit", `<select name="purpose">${site.purposes.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>`, { full: true })}
     </div></fieldset>
     <fieldset><legend>Your details</legend><div class="fields">
       ${field("Full name", '<input name="name" required maxlength="100" autocomplete="name">')}
@@ -309,7 +315,17 @@ ${bookingBand(site)}`,
   <p class="result" role="status"></p>
 </form>
 <div id="slip" class="slip-space" aria-live="polite"></div>
-<div class="actions" id="slipActions" hidden><button class="btn btn-line" type="button" data-print>Save or print</button> <a class="btn btn-line" ${wa}>WhatsApp us</a></div></div>`,
+<div class="actions" id="slipActions" hidden><button class="btn btn-line" type="button" data-print>Save or print</button> <a class="btn btn-line" ${wa}>WhatsApp us</a></div>
+<form id="reviewForm" class="form slip-space" novalidate hidden>
+  <h2>How was your stay?</h2>
+  <div class="fields">
+  <fieldset class="stars full"><legend>Your stars</legend>${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="stars" value="${n}" required><span aria-hidden="true">&#9733;</span><span class="sr">${n} star${n === 1 ? "" : "s"}</span></label>`).join("")}</fieldset>
+  ${field("Your name", '<input name="name" required maxlength="60" autocomplete="given-name">', { hint: "shown with the review", full: true })}
+  ${field("Your review", '<textarea name="text" rows="4" required minlength="10" maxlength="600"></textarea>', { full: true })}
+  </div>
+  <button class="btn btn-main" type="submit">Send review</button>
+  <p class="result" role="status"></p>
+</form></div>`,
     },
     {
       path: "/contact/",
@@ -370,8 +386,10 @@ ${bookingBand(site)}`,
 <p>Records are stored in a password-protected online database that only guest house staff and the people who maintain this website can open. Companies that host the website, the database and our email alerts process the information for us.</p>
 <h2>The chat helper</h2>
 <p>Questions you type in the chat window may be answered by Google Gemini, an AI service. We remove phone numbers and email addresses first, and we do not save the chat. Google may keep and review the messages to improve its products, so please do not type private details. If you are in Europe, your messages are not sent to Google.</p>
+<h2>Reviews</h2>
+<p>If you write a review after your stay, we show your stars, your words, the name you typed and the month of your stay on this website. Ask us at any time to remove it.</p>
 <h2>On your device</h2>
-<p>While you fill in the booking form, your browser keeps a temporary copy so you do not lose it if the connection drops. It is removed when the request is sent or you close the tab. This website has no advertising or tracking cookies.</p>
+<p>While you fill in the booking form, your browser keeps a temporary copy so you do not lose it if the connection drops. It is removed when the request is sent or you close the tab. If you choose dark or light mode, your browser remembers it. This website has no advertising or tracking cookies.</p>
 <h2>How long we keep it</h2>
 <p>We keep booking records for as long as we need them to run the guest house and meet our tax and legal duties. We delete messages when they are no longer needed.</p>
 <h2>Seeing or removing your details</h2>
