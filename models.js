@@ -99,6 +99,21 @@ const settingsSchema = new mongoose.Schema(
         price: { type: Number, required: true, min: 0, max: 1000000 },
       },
     ],
+    // Empty until staff save the menu for the first time
+    menu: [
+      {
+        _id: false,
+        category: { type: String, required: true, maxlength: 60 },
+        items: [
+          {
+            _id: false,
+            name: { type: String, required: true, maxlength: 80 },
+            note: { type: String, maxlength: 80, default: "" },
+            price: { type: Number, min: 0, max: 1000000, default: null },
+          },
+        ],
+      },
+    ],
   },
   { timestamps: true },
 );

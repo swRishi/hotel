@@ -2,8 +2,8 @@
 //  SITE CONTENT: edit this file to change text, phones, rooms,
 //  facilities, and menu prices. Restart the server after changes.
 //  price: a number (for example 150) or null to show "Ask us".
-//  Prices and the notice can also be changed from the admin panel,
-//  and a price saved there wins over the one written here.
+//  The menu, prices and notice can also be changed from the admin panel,
+//  and what is saved there replaces what is written here.
 // ============================================================
 
 export const SITE = {
@@ -13,7 +13,9 @@ export const SITE = {
   currency: "Rs.",
   phones: ["9868299553", "9845741399"],
   whatsapp: "9868299553",
-  facebook: "https://www.facebook.com/share/1EMEiDoMEr/",
+  email: "guesthousemansarovar@gmail.com",
+  facebook: "https://www.facebook.com/MansarovarGuestHouseNepal",
+  instagram: "https://www.instagram.com/mansarovarguesthouse/",
   address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Mansarovar+Guest+House+Chhedagad+Jajarkot",

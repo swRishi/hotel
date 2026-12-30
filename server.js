@@ -13,7 +13,7 @@ import { fileURLToPath } from "url";
 import { SITE } from "./content.js";
 import { Booking, Message, Subscriber, Admin, Settings, BOOKING_STATUSES } from "./models.js";
 import { build, DIST } from "./scripts/build.js";
-import { priceKeys, siteWithSettings } from "./lib/prices.js";
+import { readSettings, siteWithSettings } from "./lib/prices.js";
 import { notifyBooking, notifyMessage } from "./lib/notify.js";
 import { toCsv } from "./lib/csv.js";
 
@@ -61,6 +61,7 @@ app.use(
   })
 );
 app.use(compression());
+app.use("/api/admin/settings", express.json({ limit: "100kb" })); // a full menu is larger
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.use(mongoSanitize());
@@ -387,28 +388,15 @@ app.get("/api/admin/bookings.csv", requireAdmin, wrap(async (req, res) => {
 }));
 
 app.get("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
-  const settings = await Settings.findById("site").lean();
-  const saved = new Map((settings?.prices || []).map((p) => [p.key, p.price]));
-  res.json({
-    notice: settings?.notice || "",
-    items: priceKeys(SITE).map((item) => ({ ...item, price: saved.get(item.key) ?? item.price })),
-  });
+  res.json(siteWithSettings(SITE, await Settings.findById("site").lean()));
 }));
 
 app.put("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
-  const known = new Set(priceKeys(SITE).map((item) => item.key));
-  const input = Array.isArray(req.body?.prices) ? req.body.prices : [];
-  const prices = [];
-  for (const item of input) {
-    if (!known.has(item?.key) || item.price === null) continue;
-    if (typeof item.price !== "number" || !(item.price >= 0 && item.price <= 1000000)) {
-      return res.status(400).json({ error: "Prices must be numbers, zero or more" });
-    }
-    prices.push({ key: item.key, price: item.price });
-  }
+  const { error, menu, prices } = readSettings(req.body || {});
+  if (error) return res.status(400).json({ error });
   await Settings.findByIdAndUpdate(
     "site",
-    { $set: { notice: clean(req.body?.notice, 240), prices } },
+    { $set: { notice: clean(req.body.notice, 240), menu, prices } },
     { upsert: true, runValidators: true }
   );
   res.json({ ok: true });

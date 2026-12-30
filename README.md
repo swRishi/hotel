@@ -15,8 +15,8 @@ Use a separate database for local work. `MONGO_URI` in your `.env` may point at 
 
 | To change | Edit |
 |---|---|
-| Prices, notice at the top | Staff panel, Prices tab |
-| Phones, address, rooms, facilities, menu items | `content.js` |
+| Food menu, prices, notice at the top | Staff panel, Menu and prices tab |
+| Phones, address, rooms, facilities | `content.js` |
 | Page text | `src/pages.js` |
 | Design | `src/style.css` |
 | Booking form behaviour | `src/main.js` |
@@ -25,7 +25,7 @@ Use a separate database for local work. `MONGO_URI` in your `.env` may point at 
 | Photos | replace the file in `photos/`, then `npm run images` |
 
 `dist/` is generated each time the server starts. Do not edit it.
-A price saved in the staff panel wins over the one in `content.js`.
+Once the menu is saved in the staff panel, it replaces the one in `content.js`.
 The Nepali heading font holds only the letters of the hotel's name. Other Nepali text uses the phone's own font.
 
 More: [deployment](docs/DEPLOYMENT.md), [backup and problems](docs/OPERATIONS.md).
