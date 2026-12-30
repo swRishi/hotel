@@ -142,7 +142,7 @@ export function pages(site) {
   <div class="split">
     <div>
       <h2>Fresh food with a river view</h2>
-      <p>Sit in our open dining space, watch the river and enjoy a meal cooked fresh for you. Choose a veg, chicken, fish or egg khana set, or something lighter like momo and chowmein.</p>
+      <p>Eat in our indoor dining hall, or sit outside and enjoy the view of the river. Choose a veg, chicken, fish or egg khana set, or something lighter like momo and chowmein.</p>
       <p><a class="more" href="/dining/">See our food menu</a></p>
     </div>
   <ul class="menu" id="homeMenu">${site.menu[0].items.slice(0, 4).map((i) => menuRow(site, i)).join("")}</ul>
@@ -224,7 +224,7 @@ ${bookingBand(site)}`,
     {
       path: "/facilities/",
       title: "Facilities | Mansarovar Guest House, Jajarkot",
-      description: "Riverside dining, seminar hall, Wi-Fi, CCTV security and an attached shop at Mansarovar Guest House in Chhedagad, Jajarkot.",
+      description: "Indoor and outdoor dining, seminar hall, Wi-Fi, CCTV security and an attached shop at Mansarovar Guest House in Chhedagad, Jajarkot.",
       heading: "Facilities",
       body: `${pageHead("Facilities", "Thoughtful comforts to make your stay easy and happy.")}
 <section class="wrap after-head">${pairs(site.facilities)}</section>
@@ -238,9 +238,9 @@ ${bookingBand(site)}`,
     {
       path: "/groups/",
       title: "Groups, seminars and trainings | Mansarovar Guest House, Jajarkot",
-      description: "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and riverside meals in one place. Send your enquiry online.",
+      description: "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and meals in one place. Send your enquiry online.",
       heading: "Groups and seminars",
-      body: `${pageHead("Groups and seminars", "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.")}
+      body: `${pageHead("Groups and seminars", "Hall, rooms and fresh meals in one place. Tell us your plan and we will call you.")}
 <div class="wrap book after-head">
   <form id="groupForm" class="form" novalidate>
     <fieldset><legend>Your plan</legend><div class="fields">
@@ -263,7 +263,7 @@ ${bookingBand(site)}`,
   </form>
   <aside class="book-side">
     <h2>Good to know</h2>
-    <p>We have ${site.rooms.count} rooms with shared bathrooms, a hall for your programme and open riverside dining.</p>
+    <p>We have ${site.rooms.count} rooms with shared bathrooms, a hall for your programme, and indoor and outdoor dining.</p>
     <p>Prefer to talk? Call ${phoneLinks(site)}, or <a ${wa}>send a WhatsApp message</a>.</p>
   </aside>
 </div>`,
@@ -271,9 +271,9 @@ ${bookingBand(site)}`,
     {
       path: "/dining/",
       title: "Food and drinks menu | Mansarovar Guest House, Chhedagad",
-      description: "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served in an open riverside dining space in Chhedagad, Jajarkot.",
+      description: "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served indoors or outside with a river view in Chhedagad, Jajarkot.",
       heading: "Food and drinks",
-      body: `${pageHead("Food and drinks", `Hearty khana, hot tea and cold drinks, served fresh beside the river. Call <a href="${tel}">${site.phones[0]}</a> for today's prices.`)}
+      body: `${pageHead("Food and drinks", `Hearty khana, hot tea and cold drinks, served fresh indoors or outside with a river view. Call <a href="${tel}">${site.phones[0]}</a> for today's prices.`)}
 <div class="wrap menus after-head" id="fullMenu">${menuBlocks(site)}</div>
 ${bookingBand(site)}`,
     },

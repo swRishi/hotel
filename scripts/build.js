@@ -45,7 +45,7 @@ function structuredData(site, page) {
       email: site.email,
       sameAs: [site.facebook, site.instagram],
       numberOfRooms: site.rooms.count,
-      amenityFeature: ["Wi-Fi", "CCTV security", "Riverside dining", "Seminar hall", "Shop"].map((name) => ({
+      amenityFeature: ["Wi-Fi", "CCTV security", "Indoor and outdoor dining", "Seminar hall", "Shop"].map((name) => ({
         "@type": "LocationFeatureSpecification", name, value: true,
       })),
     });

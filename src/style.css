@@ -4,10 +4,10 @@
 @font-face { font-family: Eczar; src: url(/assets/fonts/eczar-nepali-name.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
 @font-face { font-family: Mukta; src: url(/assets/fonts/mukta-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Mukta; src: url(/assets/fonts/mukta-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: Mukta; src: url(/assets/fonts/mukta-nepali-400.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
-@font-face { font-family: Mukta; src: url(/assets/fonts/mukta-nepali-600.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Mukta; src: url(/assets/fonts/mukta-nepali-400.woff2?v=2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Mukta; src: url(/assets/fonts/mukta-nepali-600.woff2?v=2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
 /* The full Nepali heading font loads only on Nepali pages; English pages use a tiny file with our name */
-@font-face { font-family: "Eczar Nepali"; src: url(/assets/fonts/eczar-nepali.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "Eczar Nepali"; src: url(/assets/fonts/eczar-nepali.woff2?v=2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
 
 :root {
   --ivory: #fbf8ef;
