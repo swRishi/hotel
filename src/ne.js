@@ -27,6 +27,8 @@ const sentences = (site) => {
     ["If something is not right, please tell us during your stay so we can fix it. ", "केही ठीक नलागे कृपया बसाइकै बेला भन्नुहोस्, हामी सुधार गर्नेछौं। "],
     ['The link may be old. You can go back to the <a href="/">home page</a> or <a href="/contact/">contact us</a>.', 'लिङ्क पुरानो हुन सक्छ। <a href="/">गृहपृष्ठ</a> मा फर्कनुहोस् वा <a href="/contact/">हामीलाई सम्पर्क गर्नुहोस्</a>।'],
     ["<span>Check-in</span>", "<span>आउने मिति <small>अंग्रेजी मिति (ई.सं.)</small></span>"],
+    ["<span>Start date</span>", "<span>सुरु हुने मिति <small>अंग्रेजी मिति (ई.सं.)</small></span>"],
+    ['This is an enquiry, not a booking. We will call you to agree on the dates and price. See our <a href="/privacy/">privacy policy</a>.', 'यो सोधपुछ मात्र हो, बुकिङ होइन। मिति र मूल्य मिलाउन हामी फोन गर्नेछौं। हाम्रो <a href="/privacy/">गोपनीयता नीति</a> हेर्नुहोस्।'],
     ["<span>Check-out</span>", "<span>जाने मिति <small>अंग्रेजी मिति (ई.सं.)</small></span>"],
   ];
 };
@@ -148,6 +150,25 @@ const TEXT = {
   "Planning a meeting or training?": "बैठक वा तालिम गर्दै हुनुहुन्छ?",
   "Send us a message": "हामीलाई सन्देश पठाउनुहोस्",
 
+  "Send a group enquiry": "समूहका लागि सोध्नुहोस्",
+
+  // Groups
+  "Groups, seminars and trainings | Mansarovar Guest House, Jajarkot": "समूह, सेमिनार र तालिम | मानसरोवर गेस्ट हाउस, जाजरकोट",
+  "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and riverside meals in one place. Send your enquiry online.": "छेडागाड, जाजरकोटमा सेमिनार, तालिम, बैठक वा समूह बसाइको योजना बनाउनुहोस्। हल, कोठा र नदी किनारको खाना एकै ठाउँमा। अनलाइन सोध्नुहोस्।",
+  "Groups and seminars": "समूह र सेमिनार",
+  "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.": "नदी किनारमै हल, कोठा र ताजा खाना एकै ठाउँमा। आफ्नो योजना बताउनुहोस्, हामी फोन गर्नेछौं।",
+  "Your plan": "तपाईंको योजना",
+  "Type of group": "कार्यक्रमको प्रकार",
+  "Training": "तालिम",
+  "Number of days": "कति दिन",
+  "Number of people": "कति जना",
+  "What do you need?": "के के चाहिन्छ?",
+  "Hall": "हल",
+  "Meals": "खाना",
+  "Office or organisation": "कार्यालय वा संस्था",
+  "Send group enquiry": "अनुरोध पठाउनुहोस्",
+  "We have # rooms with shared bathrooms, a hall for your programme and open riverside dining.": "हामीसँग साझा बाथरुमसहितका # वटा कोठा, कार्यक्रमका लागि हल र नदी किनारको खुला भोजनस्थल छ।",
+
   // Food
   "Food and drinks menu | Mansarovar Guest House, Chhedagad": "खाना र पेयको मेनु | मानसरोवर गेस्ट हाउस, छेडागाड",
   "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served in an open riverside dining space in Chhedagad, Jajarkot.": "छेडागाड, जाजरकोटमा नदी किनारको खुला भोजनस्थलमा खाना सेट, रोटी तरकारी, मोमो, चाउमिन, खाजा र पेय।",
@@ -251,7 +272,7 @@ const TEXT = {
   "Privacy policy": "गोपनीयता नीति",
   "What we collect through this website, and why.": "यो वेबसाइटबाट हामी के विवरण लिन्छौं, र किन।",
   "What we collect": "हामी के लिन्छौं",
-  "When you request a booking: your name, phone number, dates, number of guests and rooms, reason for your visit, and your email and notes if you add them. When you send a message or subscribe: the details you type into that form.": "बुकिङ अनुरोध गर्दा: तपाईंको नाम, फोन नम्बर, मिति, पाहुना र कोठाको संख्या, आउनुको कारण, र तपाईंले लेख्नुभए इमेल र टिप्पणी। सन्देश पठाउँदा वा सदस्य बन्दा: त्यो फारममा तपाईंले लेख्नुभएको विवरण।",
+  "When you request a booking: your name, phone number, dates, number of guests and rooms, reason for your visit, and your email and notes if you add them. When you send a message or a group enquiry, or subscribe: the details you type into that form.": "बुकिङ अनुरोध गर्दा: तपाईंको नाम, फोन नम्बर, मिति, पाहुना र कोठाको संख्या, आउनुको कारण, र तपाईंले लेख्नुभए इमेल र टिप्पणी। सन्देश वा समूहको अनुरोध पठाउँदा, वा सदस्य बन्दा: त्यो फारममा तपाईंले लेख्नुभएको विवरण।",
   "How we use it": "कसरी प्रयोग गर्छौं",
   "We use it to answer you, arrange your stay and keep a record of bookings. If you subscribe, we use your email to send news and offers. We do not sell your information.": "तपाईंलाई जवाफ दिन, बसाइ मिलाउन र बुकिङको अभिलेख राख्न। सदस्य बन्नुभए समाचार र अफर पठाउन तपाईंको इमेल प्रयोग गर्छौं। हामी तपाईंको विवरण बेच्दैनौं।",
   "Where it is kept": "कहाँ राखिन्छ",

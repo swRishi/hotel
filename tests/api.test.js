@@ -43,6 +43,11 @@ test("a bad booking is refused", async () => {
   assert.match(res.data.error, /name.*phone.*Check-out.*guests/);
 });
 
+test("a date that does not exist is refused", async () => {
+  const res = await call("POST", "/api/bookings", { ...good(), checkIn: "2027-02-27", checkOut: "2027-02-30" });
+  assert.equal(res.status, 400);
+});
+
 let reference;
 test("the same request sent five times makes one booking", async () => {
   const key = "a1b2c3d4e5f6a7b8c9d0";

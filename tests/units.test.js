@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { roomsFree } from "../lib/rooms.js";
+import { monthOfRooms, roomsFree } from "../lib/rooms.js";
 import { visitorKey } from "../lib/visitor.js";
 
 const stay = (checkIn, checkOut, rooms, _id) => ({ checkIn, checkOut, rooms, _id });
@@ -18,4 +18,10 @@ test("visitors are told apart", () => {
   assert.equal(visitor("not an address"), "10.0.0.1");
   assert.equal(visitor("2001:db8:1:2:aaaa::1"), visitor("2001:db8:1:2:bbbb:1:2:3"));
   assert.notEqual(visitor("2001:db8:1:2::1"), visitor("2001:db8:1:3::1"));
+});
+
+test("a calendar month has the right days, also in a leap year", () => {
+  assert.equal(monthOfRooms(5, [], "2028-02").length, 29);
+  assert.equal(monthOfRooms(5, [], "2027-02").length, 28);
+  assert.equal(monthOfRooms(5, [], "2026-12").at(-1).day, "2026-12-31");
 });

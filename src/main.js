@@ -358,7 +358,10 @@ function setupForm(form, path, onDone, extra = () => ({})) {
     e.preventDefault();
     const empty = $$("[required]", form).find((input) => !input.checkValidity());
     if (empty) {
-      show(empty.validity.typeMismatch ? "Please check the email address." : "Please fill in this field.", false);
+      show(empty.validity.typeMismatch ? "Please check the email address."
+        : empty.validity.rangeUnderflow || empty.validity.rangeOverflow ? "Please check this date or number." : "Please fill in this field.", false);
+      empty.setAttribute("aria-invalid", "true");
+      empty.addEventListener("input", () => empty.removeAttribute("aria-invalid"), { once: true });
       empty.focus();
       return;
     }
@@ -376,6 +379,14 @@ function setupForm(form, path, onDone, extra = () => ({})) {
 }
 const thank = (data, form) => { form.reset(); return data.message; };
 setupForm($("#contactForm"), "/api/contact", thank);
+setupForm($("#groupForm"), "/api/groups", (data, form) => {
+  const text = data.message;
+  form.replaceChildren(node("h2", "", t("Enquiry sent")), node("p", "result ok", t(text)));
+  form.tabIndex = -1;
+  form.focus();
+  return "";
+});
+if ($("#groupForm")) $("#groupForm").elements.date.min = isoToday();
 setupForm($("#subForm"), "/api/subscribe", thank);
 
 $("#statusForm")?.addEventListener("submit", () => { $("#slip").replaceChildren(); $("#slipActions").hidden = $("#reviewForm").hidden = true; });

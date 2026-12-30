@@ -127,7 +127,7 @@ ${page.body}
     <div><h2>Talk to us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
       <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.instagram)}" target="_blank" rel="noopener">Instagram</a><br><a href="mailto:${esc(site.email)}">Email</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
     <nav aria-label="Footer"><h2>Explore</h2>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
-    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/business/">Business details</a></nav>
+    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/groups/">Groups and seminars</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/business/">Business details</a></nav>
   </div>
   <p class="wrap copy">&copy; ${new Date().getFullYear()} ${esc(site.name)}</p>
 </footer>
@@ -181,6 +181,8 @@ export async function build({ apiBase = process.env.API_BASE || "" } = {}) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
   await writeFile(path.join(DIST, "robots.txt"),
     `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  // Proves to Google Search Console that this site is ours. Keep it.
+  await writeFile(path.join(DIST, "googlea78191ff0bbec687.html"), "google-site-verification: googlea78191ff0bbec687.html");
   // Where security researchers can report a problem (RFC 9116)
   const expires = new Date(Date.now() + 330 * 86400000).toISOString();
   await mkdir(path.join(DIST, ".well-known"), { recursive: true });

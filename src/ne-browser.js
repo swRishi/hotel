@@ -135,6 +135,13 @@ export const WORDS = {
   "You have already sent a review for this stay": "यो बसाइको समीक्षा तपाईंले पठाइसक्नुभएको छ",
   "Dhanyabad! Your review is sent. It appears on the website after we have read it.": "धन्यवाद! तपाईंको समीक्षा पठाइयो। हामीले पढेपछि यो वेबसाइटमा देखिनेछ।",
 
+  "Please check this date or number.": "कृपया यो मिति वा संख्या जाँच्नुहोस्।",
+  "Please choose a date from today onwards": "कृपया आजदेखिको मिति छान्नुहोस्",
+  "Please enter how many people, from # to #": "कृपया कति जना हो, # देखि # सम्म लेख्नुहोस्",
+  "Please enter how many days, from # to #": "कृपया कति दिन हो, # देखि # सम्म लेख्नुहोस्",
+  "Enquiry sent": "अनुरोध पठाइयो",
+  "Thank you! We will call you soon about your group.": "धन्यवाद! तपाईंको समूहबारे हामी चाँडै फोन गर्नेछौं।",
+
   // Chat
   "Namaste! Welcome to Mansarovar. How can we help you?": "नमस्ते! मानसरोवरमा स्वागत छ। हामी के सहयोग गर्न सक्छौं?",
   "Typing...": "लेख्दैछौं...",

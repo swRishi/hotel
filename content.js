@@ -43,6 +43,12 @@ export const SITE = {
     "Other",
   ],
 
+  // Choices in the group enquiry form
+  groups: {
+    kinds: ["Seminar or meeting", "Training", "Family or group visit", "Other"],
+    needs: ["Hall", "Rooms", "Meals"],
+  },
+
   facilities: [
     {
       title: "Five Comfortable Rooms",
