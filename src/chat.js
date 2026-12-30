@@ -12,13 +12,13 @@ export function openChat({ api, site, panel, button, t }) {
   const useAi = !/^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/Nicosia|Asia\/Famagusta|Arctic\/)/.test(zone);
 
   const stop = t(".");
-  const contact = t(`Please call or WhatsApp us on ${site.phone}, and we will be happy to help.`);
-  const price = site.roomPrice ? `${t("One room, per night")}: ${site.roomPrice}${stop}` : t(`Please call ${site.phone} for today's room price.`);
+  const contact = t(`Please call us or send a WhatsApp message to ${site.phone}, and we will be happy to help.`);
+  const price = site.roomPrice ? `${t("Room rate per night")}: ${site.roomPrice}${stop}` : t(`Please call ${site.phone} for the current room rate.`);
   const ANSWERS = [
-    ["Rooms and price", /\b(room|price|cost|rate|kotha|kati)\b|कोठा|रुम|मूल्य|भाडा|कति/i, `${t(`We have ${site.rooms} comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security.`)} ${price}`],
-    ["Food menu", /\b(food|menu|eat|khana|momo|dinner|lunch|breakfast)\b|खाना|खाजा|मेनु/i, `${t("On our menu:")} ${site.menu.join(", ")}${stop} ${t("The Food menu page has every dish.")}`],
-    ["Where are you?", /\b(where|location|address|direction|map|kaha)\b|कहाँ|ठेगाना/i, `${site.address}${stop} ${t(`The Contact page has a Google Maps link. If you are not sure of the way, call us on ${site.phone} and we will guide you.`)}`],
-    ["How do I book?", /\b(book|booking|reserve|reservation|available)\b|बुक/i, t("Open Book your stay and send us your dates. It is a request: we check that a room is free, then call you to confirm. You pay nothing online.")],
+    ["Rooms and rates", /\b(room|price|cost|rate|kotha|kati)\b|कोठा|रुम|मूल्य|भाडा|कति/i, `${t(`We have ${site.rooms} comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security.`)} ${price}`],
+    ["Food menu", /\b(food|menu|eat|khana|momo|dinner|lunch|breakfast)\b|खाना|खाजा|मेनु/i, `${t("Our menu includes:")} ${site.menu.join(", ")}${stop} ${t("You can see the full list on the Food menu page.")}`],
+    ["Where are you located?", /\b(where|location|address|direction|map|kaha)\b|कहाँ|ठेगाना/i, `${site.address}${stop} ${t(`There is a Google Maps link on the Contact page. If you need help finding us, call ${site.phone} and we will guide you.`)}`],
+    ["How do I book?", /\b(book|booking|reserve|reservation|available)\b|बुक/i, t("Go to the Book your stay page and send us your dates. This is only a booking request. We will check availability and call you to confirm. No online payment is required.")],
   ];
 
   function add(text, who) {
@@ -47,7 +47,7 @@ export function openChat({ api, site, panel, button, t }) {
         if (res.ok) answer = (await res.json()).text;
       } catch { /* our own answers are used below */ }
     }
-    answer ||= ANSWERS.find(([, words]) => words.test(text))?.[2] || `${t("I am not sure about that.")} ${contact}`;
+    answer ||= ANSWERS.find(([, words]) => words.test(text))?.[2] || `${t("I am sorry, I am not sure about that.")} ${contact}`;
     turns.push({ role: "model", text: answer });
     waiting.textContent = answer;
     log.scrollTop = log.scrollHeight;
@@ -76,7 +76,7 @@ export function openChat({ api, site, panel, button, t }) {
   };
   panel.querySelector(".chat-close").addEventListener("click", () => toggle(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) toggle(false); });
-  add(t("Namaste! Welcome to Mansarovar. How can we help you?"), "us");
+  add(t("Namaste! Welcome to Mansarovar Guest House. How can we help you?"), "us");
   toggle(true);
   return toggle;
 }
