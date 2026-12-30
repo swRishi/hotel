@@ -1,5 +1,14 @@
 # Backup, recovery and problems
 
+## Calendar and groups
+
+- Calendar tab: free rooms for each night. Only confirmed bookings take a room, so confirm or cancel requests promptly.
+- Group enquiries from `/groups/` arrive in the Messages tab. They do not take rooms. Make a normal booking once the dates are agreed.
+
+## Google
+
+Search Console is linked through the file `googlea78191ff0bbec687.html`, made by `scripts/build.js`. Keep it.
+
 ## Guest reviews
 
 1. After a stay, set the booking to Completed.
