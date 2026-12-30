@@ -135,6 +135,9 @@ html:lang(ne) .hero h1 { font-size: clamp(2.1rem, 3.1vw, 3.1rem); }
 .hero-text { padding: 2.25rem 1.25rem 2.75rem; }
 .hero-text p:not(.nepali) { margin-top: 1.1rem; font-size: 1.2rem; max-width: 30em; }
 .nepali { font: 600 1.5rem/1.3 var(--serif); color: var(--brass); margin-bottom: .5rem; }
+.hero-text .years { display: flex; align-items: center; gap: .7rem; margin-top: 1.3rem; }
+.years strong { font: 700 2.4rem/1 var(--serif); color: var(--brass); }
+.years span { font-weight: 600; }
 .hero-photo { order: -1; }
 .hero-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 62% 50%; }
 

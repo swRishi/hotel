@@ -104,6 +104,7 @@ export function pages(site) {
     <p class="nepali" lang="ne">${esc(site.nameNepali)}</p>
     <h1>A peaceful riverside stay in Chhedagad</h1>
     <p>Relax, refresh and feel at home, beside the river and surrounded by green hills.</p>
+    <p class="years"><strong>${site.years}+</strong> <span>years of service</span></p>
     <div class="actions">
       <a class="btn btn-light" href="/booking/">Book your stay</a>
       <a class="btn btn-line-light" ${wa}>WhatsApp us</a>
@@ -117,6 +118,7 @@ export function pages(site) {
   <h2>Welcome to Mansarovar Guest House</h2>
   <div class="prose">
     <p>Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-12, Jajarkot. Surrounded by green hills and set beside the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.</p>
+    <p>For more than ${site.years} years, we have welcomed guests to our home by the river.</p>
     <p>Whether you are visiting with family, coming for work or simply here to relax, you will always feel at home.</p>
     <p><a class="more" href="/about/">Our story and welcome</a></p>
   </div>
@@ -184,6 +186,7 @@ ${bookingBand(site)}`,
 <section class="section wrap split">
   <h2>Every guest is family</h2>
   <div class="prose">
+    <p>We have been in service for more than ${site.years} years, and we still look after every guest like family.</p>
     <p>Whether you are here for office work, a family trip, a training in our hall or a quiet break by the river, we want you to feel at home from the first Namaste.</p>
     <p>Settle into one of our ${site.rooms.count} comfortable rooms, enjoy fresh Nepali meals, and find everyday items in our attached shop.</p>
     <p>Send us your dates and one of us will call you personally to welcome you and confirm your stay.</p>
