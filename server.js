@@ -17,7 +17,7 @@ import { build, DIST } from "./scripts/build.js";
 import { readSettings, siteWithSettings } from "./lib/prices.js";
 import { notifyBooking, notifyMessage } from "./lib/notify.js";
 import { toCsv } from "./lib/csv.js";
-import { roomsFree } from "./lib/rooms.js";
+import { monthOfRooms, roomsFree } from "./lib/rooms.js";
 import { visitorKey } from "./lib/visitor.js";
 import { matchStep, newSecret } from "./lib/totp.js";
 import { askGemini, chatEnabled, readTurns } from "./lib/chat.js";
@@ -185,7 +185,11 @@ const isBot = (body) => clean(body?.website, 100) !== ""; // hidden honeypot fie
 const todayNepal = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" });
 
-const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+// Also refuses dates that do not exist, such as 31 February
+const isDate = (value) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
 
 const makeReference = () => "MG-" + crypto.randomBytes(3).toString("hex").toUpperCase();
 
@@ -406,6 +410,45 @@ app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
 
   const saved = await Message.create({ name, email, phone, subject, message });
   res.status(201).json({ message: "Thank you! We will reply to you soon." });
+  notifyMessage(saved);
+}));
+
+// A group, seminar or training. Many organisers have no email, so a phone number is enough.
+app.post("/api/groups", publicLimiter, wrap(async (req, res) => {
+  const body = req.body || {};
+  if (isBot(body)) return res.status(201).json({ message: "Thank you! We will reply soon." });
+
+  const name = clean(body.name, 100);
+  const phone = normPhone(clean(body.phone, 20));
+  const organisation = clean(body.organisation, 120);
+  const kind = SITE.groups.kinds.includes(body.kind) ? body.kind : "Other";
+  const date = clean(body.date, 10);
+  const people = Number(body.people);
+  const days = Number(body.days);
+  const needs = SITE.groups.needs.filter((need, i) => body[`need${i}`] === "yes");
+  const notes = clean(body.message, 1000);
+
+  const errors = [];
+  if (name.length < 2) errors.push("Please enter your name");
+  if (!PHONE_RE.test(phone)) errors.push("Please enter a valid phone number");
+  if (!isDate(date) || date < todayNepal()) errors.push("Please choose a date from today onwards");
+  if (!Number.isInteger(people) || people < 1 || people > 500) errors.push("Please enter how many people, from 1 to 500");
+  if (!Number.isInteger(days) || days < 1 || days > 60) errors.push("Please enter how many days, from 1 to 60");
+  if (errors.length) return res.status(400).json({ error: errors.join(". ") });
+
+  const saved = await Message.create({
+    name, phone, subject: "Group enquiry",
+    message: [
+      organisation && `Organisation: ${organisation}`,
+      `Type: ${kind}`,
+      `Start date: ${date}`,
+      `Days: ${days}`,
+      `People: ${people}`,
+      `Needs: ${needs.join(", ") || "not chosen"}`,
+      notes && `Notes: ${notes}`,
+    ].filter(Boolean).join("\n"),
+  });
+  res.status(201).json({ message: "Thank you! We will call you soon about your group." });
   notifyMessage(saved);
 }));
 
@@ -630,6 +673,15 @@ app.get("/api/admin/subscribers", requireAdmin, wrap(async (req, res) => {
 }));
 
 app.delete("/api/admin/subscribers/:id", requireAdmin, adminDelete(Subscriber, "Subscriber"));
+
+app.get("/api/admin/calendar", requireAdmin, wrap(async (req, res) => {
+  const month = clean(req.query.month, 7);
+  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return res.status(400).json({ error: "Invalid month" });
+  const bookings = await Booking.find({
+    status: { $in: ["pending", "confirmed"] }, checkIn: { $lte: `${month}-31` }, checkOut: { $gt: `${month}-01` },
+  }).sort({ checkIn: 1 }).lean();
+  res.json({ rooms: SITE.rooms.count, today: todayNepal(), days: monthOfRooms(SITE.rooms.count, bookings, month) });
+}));
 
 app.get("/api/admin/reviews", requireAdmin, wrap(async (req, res) => {
   res.json(await Review.find().sort({ createdAt: -1 }).limit(300).lean());
