@@ -1,0 +1,170 @@
+// Builds the public website into /dist as plain HTML files.
+// The server runs this when it starts. To build by hand:  npm run build
+// Set API_BASE only when the frontend is hosted apart from the backend.
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { SITE } from "../content.js";
+import { esc, faqs, links, pages } from "../src/pages.js";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const DIST = path.join(ROOT, "dist");
+const NAV = [
+  ["/rooms/", "Rooms"],
+  ["/dining/", "Dining"],
+  ["/facilities/", "Facilities"],
+  ["/experiences/", "Things to do"],
+  ["/about/", "About"],
+  ["/contact/", "Contact"],
+];
+
+const jsonLd = (data) =>
+  `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+
+function structuredData(site, page) {
+  if (page.path === "/") {
+    return jsonLd({
+      "@context": "https://schema.org",
+      "@type": "LodgingBusiness",
+      "@id": `${site.url}/#guesthouse`,
+      name: site.name,
+      alternateName: site.nameNepali,
+      url: `${site.url}/`,
+      image: `${site.url}/assets/img/hotel-1200.jpg`,
+      telephone: site.phones.map((p) => `+977${p}`),
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Managhat, Chhedagad-12",
+        addressLocality: "Chhedagad",
+        addressRegion: "Karnali Province",
+        addressCountry: "NP",
+      },
+      hasMap: site.mapsUrl,
+      sameAs: [site.facebook],
+      numberOfRooms: site.rooms.count,
+      amenityFeature: ["Wi-Fi", "CCTV security", "Riverside dining", "Seminar hall", "Shop"].map((name) => ({
+        "@type": "LocationFeatureSpecification", name, value: true,
+      })),
+    });
+  }
+  if (page.noindex) return "";
+  const crumbs = jsonLd({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
+      { "@type": "ListItem", position: 2, name: page.heading, item: site.url + page.path },
+    ],
+  });
+  if (page.path !== "/faq/") return crumbs;
+  return crumbs + jsonLd({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs(site).map(([q, a]) => ({
+      "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  });
+}
+
+function layout(site, page, { version, apiBase }) {
+  const { whatsapp, tel } = links(site);
+  const url = site.url + page.path;
+  const nav = NAV.map(([href, text]) =>
+    `<a href="${href}"${href === page.path ? ' aria-current="page"' : ""}>${text}</a>`).join("");
+  const booking = page.path.startsWith("/booking/");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(page.description)}">
+${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+<meta name="theme-color" content="#21382d">
+<meta name="api-base" content="${esc(apiBase)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:title" content="${esc(page.title)}">
+<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${site.url}/assets/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=${version}">
+<script type="module" src="/assets/main.js?v=${version}"></script>
+${structuredData(site, page)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="notice" id="notice" hidden></p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">Mansarovar <span>Guest House</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="nav" aria-label="Main">${nav}<a class="btn btn-main nav-book" href="/booking/">Book now</a></nav>
+  </div>
+</header>
+<main id="main">
+${page.body}
+</main>
+<footer class="foot">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="wrap foot-in">
+    <div><p class="brand">Mansarovar <span>Guest House</span></p><p>${esc(site.address)}</p></div>
+    <div><h2>Talk to us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
+      <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
+    <nav aria-label="Footer"><h2>Explore</h2>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
+    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </div>
+  <p class="wrap copy">&copy; ${new Date().getFullYear()} ${esc(site.name)}</p>
+</footer>
+${booking ? "" : `<div class="bar"><a href="${tel}">Call</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a class="bar-book" href="/booking/">Book</a></div>`}
+</body>
+</html>
+`;
+}
+
+export async function build({ apiBase = process.env.API_BASE || "" } = {}) {
+  const base = apiBase.replace(/\/$/, "");
+  const [css, js] = await Promise.all(
+    ["src/style.css", "src/main.js"].map((f) => readFile(path.join(ROOT, f), "utf8")),
+  );
+  const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
+
+  await rm(DIST, { recursive: true, force: true });
+  await mkdir(DIST, { recursive: true });
+  await cp(path.join(ROOT, "src/assets"), path.join(DIST, "assets"), { recursive: true });
+  await writeFile(path.join(DIST, "assets/style.css"), css);
+  await writeFile(path.join(DIST, "assets/main.js"), js);
+
+  const all = pages(SITE);
+  for (const page of all) {
+    const file = page.path.endsWith(".html") ? page.path : `${page.path}index.html`;
+    await mkdir(path.dirname(path.join(DIST, file)), { recursive: true });
+    await writeFile(path.join(DIST, file), layout(SITE, page, { version, apiBase: base }));
+  }
+
+  const urls = all.filter((p) => !p.noindex).map((p) => `<url><loc>${SITE.url}${p.path}</loc></url>`);
+  await writeFile(path.join(DIST, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+  await writeFile(path.join(DIST, "robots.txt"),
+    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  // Used by Cloudflare Pages. Express sets its own headers.
+  await writeFile(path.join(DIST, "_headers"), `/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; connect-src 'self' ${base}; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+/assets/*
+  Cache-Control: public, max-age=2592000
+`);
+  return all.length;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  console.log(`Built ${await build()} pages in dist/`);
+}
