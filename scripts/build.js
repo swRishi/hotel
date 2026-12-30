@@ -31,7 +31,7 @@ function structuredData(site, page) {
       name: site.name,
       alternateName: site.nameNepali,
       url: `${site.url}/`,
-      image: `${site.url}/assets/img/guesthouse-1200.jpg`,
+      image: `${site.url}/assets/img/hotel-current-1600.jpg`,
       telephone: site.phones.map((p) => `+977${p}`),
       address: {
         "@type": "PostalAddress",
@@ -89,7 +89,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${site.url}/assets/img/share-guesthouse.jpg">
+<meta property="og:image" content="${site.url}/assets/img/share-hotel.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
