@@ -18,12 +18,18 @@ const flash = (text) => { $("#flash").textContent = text; };
 function showLogin(message = "") {
   $("#dashView").hidden = true;
   $("#loginView").hidden = false;
+  showForm("login");
   $("#loginMsg").textContent = message;
 }
 function showDash() {
   $("#loginView").hidden = true;
   $("#dashView").hidden = false;
   refresh();
+}
+
+function showForm(name) {
+  $("#loginForm").hidden = name !== "login";
+  $("#signupForm").hidden = name !== "signup";
 }
 
 async function api(path, method = "GET", body) {
@@ -33,7 +39,7 @@ async function api(path, method = "GET", body) {
     body: body && JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== "login") {
+  if (res.status === 401 && path !== "login" && path !== "signup") {
     showLogin(path === "me" ? "" : "Your session has ended. Please log in again.");
     throw null;
   }
@@ -103,7 +109,7 @@ const views = {
   async menu() {
     const { notice, roomPrice, menu } = await api("settings");
     const priceInput = (value, label) =>
-      el("input", { type: "number", min: 0, max: 1000000, step: "any", placeholder: "Ask us", value: value ?? "", ariaLabel: label });
+      el("input", { type: "number", min: 0, max: 1000000, step: "any", placeholder: "No price", value: value ?? "", ariaLabel: label });
     const priceOf = (input) => (input.value === "" ? null : Number(input.value));
     const noticeBox = el("textarea", { rows: 2, maxLength: 240, value: notice });
     const room = priceInput(roomPrice, "Room price");
@@ -137,7 +143,7 @@ const views = {
     const form = el("form", { className: "card menu-form" },
       el("label", {}, "Notice at the top of the website (leave empty for none)", noticeBox),
       el("label", {}, "One room, per night (Rs.)", room),
-      el("p", { className: "muted", textContent: "An empty price shows \"Ask us\" on the website. Nothing changes until you press Save." }),
+      el("p", { className: "muted", textContent: "A dish with an empty price is shown without one. Nothing changes until you press Save." }),
       sections,
       el("div", { className: "row" },
         el("button", { type: "button", textContent: "Add section", onclick: () => addSection().querySelector("input").focus() }),
@@ -198,6 +204,20 @@ $("#loginForm").onsubmit = async (e) => {
     showDash();
   } catch (err) {
     $("#loginMsg").textContent = err?.message || "Login failed.";
+  }
+};
+
+$("#showSignup").onclick = () => { showForm("signup"); $("#signupEmail").focus(); };
+$("#showLogin").onclick = () => { showForm("login"); $("#loginEmail").focus(); };
+$("#signupForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#signupMsg").textContent = "";
+  try {
+    await api("signup", "POST", { email: $("#signupEmail").value, password: $("#signupPassword").value, code: $("#signupCode").value });
+    $("#signupForm").reset();
+    showDash();
+  } catch (err) {
+    $("#signupMsg").textContent = err?.message || "Could not create the account.";
   }
 };
 

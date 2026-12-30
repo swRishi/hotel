@@ -16,7 +16,19 @@
     <label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
     <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
     <button class="primary" type="submit">Log in</button>
+    <button id="showSignup" class="link" type="button">Create an account or reset your password</button>
     <p id="loginMsg" role="alert"></p>
+  </form>
+  <form id="signupForm" hidden>
+    <h1>Create staff account</h1>
+    <p class="muted">Already have an account with this email? This sets a new password for it.</p>
+    <label>Email<input id="signupEmail" type="email" autocomplete="username" required></label>
+    <label>New password<input id="signupPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+    <label>Sign-up code<input id="signupCode" type="password" autocomplete="off" required></label>
+    <p class="muted">The password needs at least 12 characters. The owner has the sign-up code.</p>
+    <button class="primary" type="submit">Create account</button>
+    <button id="showLogin" class="link" type="button">Back to login</button>
+    <p id="signupMsg" role="alert"></p>
   </form>
 </main>
 <div id="dashView" hidden>
