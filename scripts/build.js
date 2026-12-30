@@ -119,11 +119,11 @@ ${page.body}
     <div><h2>Talk to us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
       <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.instagram)}" target="_blank" rel="noopener">Instagram</a><br><a href="mailto:${esc(site.email)}">Email</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
     <nav aria-label="Footer"><h2>Explore</h2>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
-    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+    <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/business/">Business details</a></nav>
   </div>
   <p class="wrap copy">&copy; ${new Date().getFullYear()} ${esc(site.name)}</p>
 </footer>
-${booking ? "" : `<div class="bar"><a href="${tel}">Call</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><button class="chat-open" type="button">Ask us</button><a class="bar-book" href="/booking/">Book</a></div>`}
+${booking ? "" : `<nav class="bar" aria-label="Quick contact"><a href="${tel}">Call</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><button class="chat-open" type="button">Ask us</button><a class="bar-book" href="/booking/">Book</a></nav>`}
 <button class="chat-open chat-float" type="button" hidden>Ask us</button>
 <section class="chat" id="chat" role="dialog" aria-label="Ask Mansarovar" hidden data-phone="${site.phones[0]}" data-rooms="${site.rooms.count}" data-address="${esc(site.address)}">
   <div class="chat-top"><strong>Ask Mansarovar</strong><button class="chat-close" type="button">Close</button></div>
@@ -163,6 +163,11 @@ export async function build({ apiBase = process.env.API_BASE || "" } = {}) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
   await writeFile(path.join(DIST, "robots.txt"),
     `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  // Where security researchers can report a problem (RFC 9116)
+  const expires = new Date(Date.now() + 330 * 86400000).toISOString();
+  await mkdir(path.join(DIST, ".well-known"), { recursive: true });
+  await writeFile(path.join(DIST, ".well-known/security.txt"),
+    `Contact: mailto:${SITE.email}\nExpires: ${expires}\nPreferred-Languages: en, ne\nCanonical: ${SITE.url}/.well-known/security.txt\n`);
   // Used by Cloudflare Pages. Express sets its own headers.
   await writeFile(path.join(DIST, "_headers"), `/*
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; connect-src 'self' ${base}; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'
