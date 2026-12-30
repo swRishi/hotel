@@ -123,7 +123,15 @@ ${page.body}
   </div>
   <p class="wrap copy">&copy; ${new Date().getFullYear()} ${esc(site.name)}</p>
 </footer>
-${booking ? "" : `<div class="bar"><a href="${tel}">Call</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a class="bar-book" href="/booking/">Book</a></div>`}
+${booking ? "" : `<div class="bar"><a href="${tel}">Call</a><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><button class="chat-open" type="button">Ask us</button><a class="bar-book" href="/booking/">Book</a></div>`}
+<button class="chat-open chat-float" type="button" hidden>Ask us</button>
+<section class="chat" id="chat" role="dialog" aria-label="Ask Mansarovar" hidden data-phone="${site.phones[0]}" data-rooms="${site.rooms.count}" data-address="${esc(site.address)}">
+  <div class="chat-top"><strong>Ask Mansarovar</strong><button class="chat-close" type="button">Close</button></div>
+  <div class="chat-log" role="log" aria-live="polite" tabindex="0"></div>
+  <div class="chat-quick"></div>
+  <form><label><span class="sr">Your question</span><input name="message" maxlength="400" autocomplete="off" placeholder="Type your question"></label><button class="btn btn-main" type="submit">Send</button></form>
+  <p class="chat-note">AI helper for adults. It can make mistakes. Please do not share private details. <a href="/privacy/">Privacy</a></p>
+</section>
 </body>
 </html>
 `;
@@ -131,16 +139,17 @@ ${booking ? "" : `<div class="bar"><a href="${tel}">Call</a><a href="${whatsapp}
 
 export async function build({ apiBase = process.env.API_BASE || "" } = {}) {
   const base = apiBase.replace(/\/$/, "");
-  const [css, js] = await Promise.all(
-    ["src/style.css", "src/main.js"].map((f) => readFile(path.join(ROOT, f), "utf8")),
+  const [css, js, chat] = await Promise.all(
+    ["src/style.css", "src/main.js", "src/chat.js"].map((f) => readFile(path.join(ROOT, f), "utf8")),
   );
-  const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
+  const version = createHash("sha256").update(css + js + chat).digest("hex").slice(0, 8);
 
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await cp(path.join(ROOT, "src/assets"), path.join(DIST, "assets"), { recursive: true });
   await writeFile(path.join(DIST, "assets/style.css"), css);
   await writeFile(path.join(DIST, "assets/main.js"), js);
+  await writeFile(path.join(DIST, "assets/chat.js"), chat);
 
   const all = pages(SITE);
   for (const page of all) {
