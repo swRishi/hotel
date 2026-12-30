@@ -9,6 +9,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import path from "path";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { SITE } from "./content.js";
 import { Booking, Message, Subscriber, Admin, Settings, BOOKING_STATUSES } from "./models.js";
@@ -107,13 +108,22 @@ const staticOptions = {
 };
 app.use(express.static(DIST, staticOptions));
 app.use("/.well-known", express.static(path.join(DIST, ".well-known")));
+// The staff page names its files with a version, so a browser never mixes old and new ones
+const ADMIN_DIR = path.join(__dirname, "admin");
+const adminFiles = ["admin.css", "admin.js"].map((name) => readFileSync(path.join(ADMIN_DIR, name)));
+const adminVersion = crypto.createHash("sha256").update(Buffer.concat(adminFiles)).digest("hex").slice(0, 8);
+const adminPage = readFileSync(path.join(ADMIN_DIR, "index.html"), "utf8")
+  .replace(/(\/admin\/admin\.(?:css|js))/g, `$1?v=${adminVersion}`);
+
+app.use("/admin", (req, res, next) => {
+  res.set("X-Robots-Tag", "noindex, nofollow");
+  if (req.path !== "/" && req.path !== "/index.html") return next();
+  if (!req.originalUrl.startsWith("/admin/")) return res.redirect(301, "/admin/");
+  res.set("Cache-Control", "no-cache").type("html").send(adminPage);
+});
 app.use(
   "/admin",
-  (req, res, next) => {
-    res.set("X-Robots-Tag", "noindex, nofollow");
-    next();
-  },
-  express.static(path.join(__dirname, "admin"), staticOptions)
+  express.static(ADMIN_DIR, staticOptions)
 );
 
 // ---------- Rate limits ----------
