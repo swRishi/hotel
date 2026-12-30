@@ -1,6 +1,8 @@
 // Mansarovar Guest House: staff panel
 const $ = (selector) => document.querySelector(selector);
-const STATUSES = ["pending", "confirmed", "cancelled", "completed"];
+const STATUSES = { pending: "New request", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled" };
+const TITLES = { bookings: "Bookings", messages: "Messages", menu: "Menu and prices", subscribers: "Subscribers", security: "Security" };
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
 let tab = "bookings";
 let bookings = [];
 
@@ -12,24 +14,23 @@ function el(tag, props = {}, ...children) {
 }
 const when = (date) =>
   new Date(date).toLocaleString("en-GB", { timeZone: "Asia/Kathmandu", dateStyle: "medium", timeStyle: "short" });
+const day = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const nights = (b) => Math.round((Date.parse(b.checkOut) - Date.parse(b.checkIn)) / 86400000);
+const empty = (text) => el("p", { className: "empty", textContent: text });
 const fullPhone = (phone) => (phone.startsWith("+") ? phone : `+977${phone}`);
 const flash = (text) => { $("#flash").textContent = text; };
 
 function showLogin(message = "") {
   $("#dashView").hidden = true;
+  $("#list").replaceChildren(); // guest details do not stay on the page
   $("#loginView").hidden = false;
-  showForm("login");
   $("#loginMsg").textContent = message;
 }
 function showDash() {
   $("#loginView").hidden = true;
   $("#dashView").hidden = false;
-  refresh();
-}
-
-function showForm(name) {
-  $("#loginForm").hidden = name !== "login";
-  $("#signupForm").hidden = name !== "signup";
+  return refresh();
 }
 
 async function api(path, method = "GET", body) {
@@ -39,11 +40,11 @@ async function api(path, method = "GET", body) {
     body: body && JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== "login" && path !== "signup") {
+  if (res.status === 401 && path !== "login") {
     showLogin(path === "me" ? "" : "Your session has ended. Please log in again.");
     throw null;
   }
-  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), data);
   return data;
 }
 
@@ -57,31 +58,44 @@ const removeButton = (path) =>
     if (confirm("Delete this record permanently? This cannot be undone.")) run(async () => { await api(path, "DELETE"); await refresh(); });
   } });
 
+async function setStatus(b, status) {
+  await api(`bookings/${b._id}`, "PATCH", { status });
+  await refresh();
+  flash(status === "confirmed"
+    ? `${b.reference} is confirmed. Now tell ${b.name}: use the WhatsApp button or call.`
+    : `${b.reference}: ${STATUSES[status].toLowerCase()}.`);
+}
+
+function guestMessage(b) {
+  const stay = `${day(b.checkIn)} to ${day(b.checkOut)}, ${b.guests} guest(s), ${b.rooms} room(s)`;
+  if (b.status === "confirmed") return `Namaste ${b.name}! Your booking at Mansarovar Guest House is CONFIRMED.\n\nReference: ${b.reference}\n${stay}\n\nWe look forward to welcoming you.`;
+  if (b.status === "cancelled") return `Namaste ${b.name}, your booking ${b.reference} at Mansarovar Guest House (${stay}) is cancelled. Please call us if you have any questions.`;
+  return `Namaste ${b.name}, this is Mansarovar Guest House about your booking request ${b.reference} (${stay}).`;
+}
+
 function bookingCard(b) {
-  const status = el("select", { ariaLabel: `Status of ${b.reference}` },
-    ...STATUSES.map((s) => el("option", { value: s, textContent: s[0].toUpperCase() + s.slice(1) })));
-  status.value = b.status;
-  status.onchange = () => run(async () => {
-    await api(`bookings/${b._id}`, "PATCH", { status: status.value });
-    await refresh();
-    flash(`${b.reference} is now ${status.value}.`);
-  });
+  const change = el("select", { ariaLabel: `Status of ${b.reference}` },
+    ...Object.entries(STATUSES).map(([value, textContent]) => el("option", { value, textContent })));
+  change.value = b.status;
+  change.onchange = () => run(() => setStatus(b, change.value));
   const phone = fullPhone(b.phone);
+  const fact = (name, value) => el("div", {}, el("dt", { textContent: name }), el("dd", { textContent: value }));
   return el("article", { className: "card" },
-    el("div", { className: "card-top" }, el("h2", { textContent: b.name }), el("span", { className: `pill ${b.status}`, textContent: b.status })),
-    el("p", {}, el("strong", { textContent: `${b.checkIn} to ${b.checkOut}` }), `, ${b.guests} guest(s), ${b.rooms} room(s)`),
-    b.message && el("p", { textContent: b.message }),
-    el("p", { className: "muted", textContent: `${b.reference}. ${b.purpose}. Received ${when(b.createdAt)}${b.email ? `. ${b.email}` : ""}` }),
+    el("div", { className: "card-top" }, el("h2", { textContent: b.name }), el("span", { className: `pill ${b.status}`, textContent: STATUSES[b.status] })),
+    el("dl", { className: "stay" }, fact("Check-in", day(b.checkIn)), fact("Check-out", day(b.checkOut)), fact("Nights", nights(b)), fact("Guests", b.guests), fact("Rooms", b.rooms)),
+    b.message && el("p", { textContent: `“${b.message}”` }),
+    el("p", { className: "muted", textContent: [b.reference, b.purpose, b.email, `Received ${when(b.createdAt)}`].filter(Boolean).join("  |  ") }),
     el("div", { className: "row" },
+      b.status === "pending" && el("button", { type: "button", className: "yes", textContent: "Confirm booking", onclick: () => run(() => setStatus(b, "confirmed")) }),
       el("a", { className: "button", href: `tel:${phone}`, textContent: `Call ${b.phone}` }),
-      el("a", { className: "button", target: "_blank", rel: "noopener", href: `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(`Namaste ${b.name}, this is Mansarovar Guest House about your booking request ${b.reference}.`)}`, textContent: "WhatsApp" }),
-      status, removeButton(`bookings/${b._id}`)));
+      el("a", { className: "button", target: "_blank", rel: "noopener", href: `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(guestMessage(b))}`, textContent: b.status === "confirmed" ? "Send confirmation on WhatsApp" : "WhatsApp" }),
+      change, removeButton(`bookings/${b._id}`)));
 }
 
 function drawBookings() {
   const words = $("#search").value.trim().toLowerCase();
   const shown = bookings.filter((b) => `${b.name} ${b.phone} ${b.reference}`.toLowerCase().includes(words));
-  $("#list").replaceChildren(...(shown.length ? shown.map(bookingCard) : [el("p", { textContent: "No bookings to show." })]));
+  $("#list").replaceChildren(...(shown.length ? shown.map(bookingCard) : [empty(words || $("#statusFilter").value ? "No bookings match." : "No bookings yet. New requests will appear here.")]));
 }
 
 const views = {
@@ -99,12 +113,12 @@ const views = {
       el("div", { className: "row" },
         el("a", { className: "button", href: `mailto:${m.email}`, textContent: "Reply by email" }),
         el("button", { type: "button", textContent: m.read ? "Mark as new" : "Mark as read", onclick: () => run(async () => { await api(`messages/${m._id}`, "PATCH", { read: !m.read }); await refresh(); }) }),
-        removeButton(`messages/${m._id}`)))) : [el("p", { textContent: "No messages yet." })]));
+        removeButton(`messages/${m._id}`)))) : [empty("No messages yet.")]));
   },
   async subscribers() {
     const items = await api("subscribers");
     $("#list").replaceChildren(...(items.length ? items.map((s) => el("article", { className: "card card-top" },
-      el("p", { textContent: s.email }), removeButton(`subscribers/${s._id}`))) : [el("p", { textContent: "No subscribers yet." })]));
+      el("p", { textContent: s.email }), removeButton(`subscribers/${s._id}`))) : [empty("No subscribers yet.")]));
   },
   async menu() {
     const { notice, roomPrice, menu } = await api("settings");
@@ -169,19 +183,70 @@ const views = {
     };
     $("#list").replaceChildren(form);
   },
+  async security() {
+    const me = await api("me");
+    const password = (label, autocomplete = "current-password") => {
+      const input = el("input", { type: "password", autocomplete, required: true });
+      return [el("label", {}, label, input), input];
+    };
+    const form = (title, text, fields, action, onsubmit) =>
+      el("section", { className: "card" }, el("h2", { textContent: title }), el("p", { textContent: text }),
+        el("form", { className: "stack", onsubmit: (e) => { e.preventDefault(); run(onsubmit); } }, ...fields,
+          el("div", { className: "row" }, el("button", { className: "primary", type: "submit", textContent: action }))));
+
+    const [nowField, now] = password("Current password");
+    const [nextField, next] = password("New password (12 characters or more)", "new-password");
+    next.minLength = 12;
+    const changePassword = form("Change password", "Every other phone and computer is logged out when you change it.", [nowField, nextField], "Change password", async () => {
+      await api("password", "POST", { password: now.value, next: next.value });
+      await refresh();
+      flash("Your password is changed.");
+    });
+
+    const [stepField, step] = password("Current password");
+    const twoStep = me.totpOn
+      ? form("2-step login is on", "Login asks for your password and a code from your authenticator app.", [stepField], "Turn off", async () => {
+          await api("2step/off", "POST", { password: step.value });
+          await refresh();
+          flash("2-step login is off.");
+        })
+      : form("Turn on 2-step login", "Even if someone learns your password, they cannot get in without your phone. You need a free app such as Google Authenticator.", [stepField], "Start", async () => {
+          const { secret, link } = await api("2step/start", "POST", { password: step.value });
+          const code = el("input", { inputMode: "numeric", autocomplete: "one-time-code", maxLength: 7, required: true });
+          const confirmCard = form("Finish 2-step login", "On this phone, press the button to open your authenticator app. On a computer, choose “Enter a setup key” in the app and type the key.",
+            [el("a", { className: "button", href: link, textContent: "Open authenticator app" }), el("div", { className: "key", textContent: secret.match(/.{4}/g).join(" ") }), el("label", {}, "6-digit code from the app", code)],
+            "Turn on", async () => {
+              await api("2step/confirm", "POST", { code: code.value });
+              await refresh();
+              flash("2-step login is on. Keep the app: you need it each time you log in.");
+            });
+          twoStep.replaceWith(confirmCard);
+          code.focus();
+        });
+
+    $("#list").replaceChildren(
+      el("p", { className: "muted", textContent: `Logged in as ${me.email}.` }),
+      twoStep, changePassword,
+      el("section", { className: "card" }, el("h2", { textContent: "Lost a phone, or used a shared computer?" }),
+        el("p", { textContent: "This logs you out everywhere, including here." }),
+        el("button", { type: "button", textContent: "Log out everywhere", onclick: () => run(async () => { await api("logout-all", "POST"); showLogin("You are logged out on every device."); }) })));
+  },
 };
 
 async function counts() {
   const s = await api("stats");
-  for (const [id, n] of [["#nPending", s.pendingBookings], ["#nUnread", s.unreadMessages]]) {
+  for (const [id, n] of [["#nPending", s.pending], ["#nUnread", s.unread]]) {
     $(id).textContent = n;
     $(id).hidden = !n;
   }
-  document.title = `${s.pendingBookings ? `(${s.pendingBookings}) ` : ""}Staff | Mansarovar Guest House`;
+  $("#stats").replaceChildren(...[["New requests", s.pending, "hot"], ["Arriving today", s.arriving], ["Staying tonight", s.staying], ["Coming later", s.upcoming]]
+    .map(([name, n, hot]) => el("div", { className: hot && n ? "hot" : "" }, el("dt", { textContent: name }), el("dd", { textContent: n }))));
+  document.title = `${s.pending ? `(${s.pending}) ` : ""}Staff | Mansarovar Guest House`;
 }
 const refresh = () => run(async () => {
   flash("");
-  $("#tools").hidden = tab !== "bookings";
+  $("#tools").hidden = $("#stats").hidden = tab !== "bookings";
+  $("#title").textContent = TITLES[tab];
   await Promise.all([counts(), views[tab]()]);
 });
 
@@ -197,29 +262,36 @@ $("#statusFilter").onchange = refresh;
 $("#logoutBtn").onclick = () => run(async () => { await api("logout", "POST"); showLogin("You are logged out."); });
 $("#loginForm").onsubmit = async (e) => {
   e.preventDefault();
+  const button = e.target.querySelector("button");
   $("#loginMsg").textContent = "";
+  button.disabled = true;
   try {
-    await api("login", "POST", { email: $("#loginEmail").value, password: $("#loginPassword").value });
-    $("#loginPassword").value = "";
-    showDash();
+    const { previousLogin } = await api("login", "POST", { email: $("#loginEmail").value, password: $("#loginPassword").value, code: $("#loginCode").value });
+    $("#loginForm").reset();
+    $("#codeField").hidden = true;
+    lastActive = Date.now();
+    await showDash();
+    if (previousLogin) flash(`Last login: ${when(previousLogin)}. If that was not you, change your password in Security.`);
   } catch (err) {
+    if (err?.needCode) {
+      $("#codeField").hidden = false;
+      $("#loginCode").value = "";
+      $("#loginCode").focus();
+    }
     $("#loginMsg").textContent = err?.message || "Login failed.";
+  } finally {
+    button.disabled = false;
   }
 };
 
-$("#showSignup").onclick = () => { showForm("signup"); $("#signupEmail").focus(); };
-$("#showLogin").onclick = () => { showForm("login"); $("#loginEmail").focus(); };
-$("#signupForm").onsubmit = async (e) => {
-  e.preventDefault();
-  $("#signupMsg").textContent = "";
-  try {
-    await api("signup", "POST", { email: $("#signupEmail").value, password: $("#signupPassword").value, code: $("#signupCode").value });
-    $("#signupForm").reset();
-    showDash();
-  } catch (err) {
-    $("#signupMsg").textContent = err?.message || "Could not create the account.";
-  }
-};
+// Log out after 30 minutes without any use
+let lastActive = Date.now();
+for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => { lastActive = Date.now(); });
+setInterval(() => {
+  if ($("#dashView").hidden || Date.now() - lastActive < IDLE_LIMIT_MS) return;
+  api("logout", "POST").catch(() => {});
+  showLogin("You were logged out because the page was not used for 30 minutes.");
+}, 30000);
 
 // Look for new bookings every minute, but never redraw the price form mid-edit
 setInterval(() => {
