@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff | Mansarovar Guest House</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+<script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+<main id="loginView" class="login" hidden>
+  <form id="loginForm">
+    <h1>Staff login</h1>
+    <label>Email<input id="loginEmail" type="email" autocomplete="username" required></label>
+    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Log in</button>
+    <p id="loginMsg" role="alert"></p>
+  </form>
+</main>
+<div id="dashView" hidden>
+  <header><strong>Mansarovar staff</strong><span><a href="/" target="_blank">View website</a> <button id="logoutBtn" type="button">Log out</button></span></header>
+  <nav aria-label="Sections">
+    <button type="button" data-tab="bookings" aria-pressed="true">Bookings <b id="nPending" hidden></b></button>
+    <button type="button" data-tab="messages" aria-pressed="false">Messages <b id="nUnread" hidden></b></button>
+    <button type="button" data-tab="prices" aria-pressed="false">Prices</button>
+    <button type="button" data-tab="subscribers" aria-pressed="false">Subscribers</button>
+  </nav>
+  <main>
+    <div id="tools" class="tools">
+      <label>Search<input id="search" type="search" placeholder="Name, phone or reference"></label>
+      <label>Status<select id="statusFilter"><option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="completed">Completed</option></select></label>
+      <a class="button" href="/api/admin/bookings.csv" download>Download CSV</a>
+    </div>
+    <p id="flash" role="status"></p>
+    <div id="list"></div>
+  </main>
+</div>
+</body>
+</html>
