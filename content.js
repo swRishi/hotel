@@ -17,6 +17,7 @@ export const SITE = {
   facebook: "https://www.facebook.com/MansarovarGuestHouseNepal",
   instagram: "https://www.instagram.com/mansarovarguesthouse/",
   proprietor: "Prem Khatri",
+  years: 23, // years in service, shown as "23+ years"
   // Shown on the Business details page once filled in, for example "123456789"
   pan: "609104444",
   registration: null,
