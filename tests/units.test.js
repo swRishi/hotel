@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { monthOfRooms, roomsFree } from "../lib/rooms.js";
 import { visitorKey } from "../lib/visitor.js";
+import { cleanPhone } from "../lib/phone.js";
 
 const stay = (checkIn, checkOut, rooms, _id) => ({ checkIn, checkOut, rooms, _id });
 test("free rooms are counted on the busiest night", () => {
@@ -24,4 +25,10 @@ test("a calendar month has the right days, also in a leap year", () => {
   assert.equal(monthOfRooms(5, [], "2028-02").length, 29);
   assert.equal(monthOfRooms(5, [], "2027-02").length, 28);
   assert.equal(monthOfRooms(5, [], "2026-12").at(-1).day, "2026-12-31");
+});
+
+test("phone numbers are understood the way people type them", () => {
+  for (const typed of ["9868299553", "986-829-9553", "(986) 829.9553", "९८६८२९९५५३", "09868299553"]) assert.equal(cleanPhone(typed), "9868299553", typed);
+  for (const typed of ["+977 9868299553", "9779868299553", "00977-9868299553", "+९७७ ९८६८२९९५५३"]) assert.equal(cleanPhone(typed), "+9779868299553", typed);
+  assert.equal(cleanPhone("+44 20 7946 0958"), "+442079460958");
 });
