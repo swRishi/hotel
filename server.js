@@ -12,7 +12,7 @@ import path from "path";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { SITE } from "./content.js";
-import { Booking, Message, Subscriber, Admin, Settings, BOOKING_STATUSES } from "./models.js";
+import { Booking, Message, Subscriber, Admin, Settings, Review, BOOKING_STATUSES, REVIEW_STATUSES } from "./models.js";
 import { build, DIST } from "./scripts/build.js";
 import { readSettings, siteWithSettings } from "./lib/prices.js";
 import { notifyBooking, notifyMessage } from "./lib/notify.js";
@@ -272,8 +272,11 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/site", wrap(async (req, res) => {
   const settings = dbReady() ? await Settings.findById("site").lean() : null;
+  const reviews = dbReady()
+    ? await Review.find({ status: "shown" }).sort({ stayed: -1 }).limit(6).select("-_id name stars text stayed").lean()
+    : [];
   res.set("Cache-Control", settings ? "public, max-age=60" : "no-store");
-  res.json(siteWithSettings(SITE, settings));
+  res.json({ ...siteWithSettings(SITE, settings), reviews });
 }));
 
 // If the AI is off, busy or slow, the chat window falls back to its own answers
@@ -341,20 +344,47 @@ async function createBooking(data, attempts = 3) {
   }
 }
 
-// Guests check their request with the reference AND the phone number they gave
+// Guests open their booking with the reference AND the phone number they gave
+async function guestBooking(body) {
+  const reference = clean(body?.reference, 20).toUpperCase();
+  const phone = lastDigits(clean(body?.phone, 20));
+  if (!REFERENCE_RE.test(reference) || phone.length < 7) return null;
+  const booking = await Booking.findOne({ reference }).lean();
+  return booking && lastDigits(booking.phone) === phone ? booking : null;
+}
+const NO_BOOKING = { error: "We could not find a booking with that reference and phone number" };
+
 app.post("/api/bookings/status", statusLimiter, wrap(async (req, res) => {
-  const reference = clean(req.body?.reference, 20).toUpperCase();
-  const phone = lastDigits(clean(req.body?.phone, 20));
-  const booking =
-    REFERENCE_RE.test(reference) && phone.length >= 7
-      ? await Booking.findOne({ reference }).lean()
-      : null;
-  if (!booking || lastDigits(booking.phone) !== phone) {
-    return res.status(404).json({ error: "We could not find a booking with that reference and phone number" });
-  }
-  const { status, checkIn, checkOut, guests, rooms } = booking;
+  const booking = await guestBooking(req.body);
+  if (!booking) return res.status(404).json(NO_BOOKING);
+  const { _id, reference, status, checkIn, checkOut, guests, rooms } = booking;
+  const canReview = status === "completed" && !(await Review.exists({ _id }));
   res.set("Cache-Control", "no-store");
-  res.json({ reference, status, checkIn, checkOut, guests, rooms });
+  res.json({ reference, status, checkIn, checkOut, guests, rooms, canReview });
+}));
+
+// Only a guest whose stay is marked as completed can write a review, once
+app.post("/api/reviews", statusLimiter, wrap(async (req, res) => {
+  const booking = await guestBooking(req.body);
+  if (!booking) return res.status(404).json(NO_BOOKING);
+  if (booking.status !== "completed") return res.status(403).json({ error: "You can write a review after your stay" });
+
+  const name = clean(req.body.name, 60);
+  const text = clean(req.body.text, 600);
+  const stars = Number(req.body.stars);
+  const errors = [];
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) errors.push("Please choose from 1 to 5 stars");
+  if (name.length < 2) errors.push("Please enter your name");
+  if (text.length < 10) errors.push("Please write at least 10 characters");
+  if (errors.length) return res.status(400).json({ error: errors.join(". ") });
+
+  try {
+    await Review.create({ _id: booking._id, reference: booking.reference, name, stars, text, stayed: booking.checkOut });
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    return res.status(409).json({ error: "You have already sent a review for this stay" });
+  }
+  res.status(201).json({ message: "Dhanyabad! Your review is sent. It appears on the website after we have read it." });
 }));
 
 app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
@@ -504,14 +534,15 @@ app.get("/api/admin/me", requireAdmin, (req, res) =>
 // ---------- Admin data (login required) ----------
 app.get("/api/admin/stats", requireAdmin, wrap(async (req, res) => {
   const today = todayNepal();
-  const [pending, arriving, staying, upcoming, unread] = await Promise.all([
+  const [pending, arriving, staying, upcoming, unread, reviews] = await Promise.all([
     Booking.countDocuments({ status: "pending" }),
     Booking.countDocuments({ status: "confirmed", checkIn: today }),
     Booking.countDocuments({ status: "confirmed", checkIn: { $lte: today }, checkOut: { $gt: today } }),
     Booking.countDocuments({ status: "confirmed", checkIn: { $gt: today } }),
     Message.countDocuments({ read: false }),
+    Review.countDocuments({ status: "waiting" }),
   ]);
-  res.json({ pending, arriving, staying, upcoming, unread });
+  res.json({ pending, arriving, staying, upcoming, unread, reviews });
 }));
 
 const confirmedFrom = (day) =>
@@ -600,9 +631,26 @@ app.get("/api/admin/subscribers", requireAdmin, wrap(async (req, res) => {
 
 app.delete("/api/admin/subscribers/:id", requireAdmin, adminDelete(Subscriber, "Subscriber"));
 
+app.get("/api/admin/reviews", requireAdmin, wrap(async (req, res) => {
+  res.json(await Review.find().sort({ createdAt: -1 }).limit(300).lean());
+}));
+
+app.patch("/api/admin/reviews/:id", requireAdmin, wrap(async (req, res) => {
+  const status = req.body?.status;
+  if (!REVIEW_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
+  const updated = await Review.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" }).lean();
+  if (!updated) return res.status(404).json({ error: "Review not found" });
+  res.json(updated);
+}));
+
+app.delete("/api/admin/reviews/:id", requireAdmin, adminDelete(Review, "Review"));
+
 // ---------- Pages ----------
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
-app.use((req, res) => res.status(404).sendFile(path.join(DIST, "404.html")));
+app.use((req, res) => {
+  const folder = req.path.startsWith("/ne/") ? path.join(DIST, "ne") : DIST;
+  res.status(404).sendFile(path.join(folder, "404.html"));
+});
 
 // ---------- Error handler ----------
 app.use((err, req, res, next) => {

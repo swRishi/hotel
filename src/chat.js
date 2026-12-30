@@ -1,6 +1,6 @@
 // The chat window. Loaded only when a guest opens it.
 // Common questions are answered from the website's own facts, without any AI.
-export function openChat({ api, site, panel, button }) {
+export function openChat({ api, site, panel, button, t }) {
   const log = panel.querySelector(".chat-log");
   const form = panel.querySelector("form");
   const input = form.elements.message;
@@ -11,13 +11,14 @@ export function openChat({ api, site, panel, button }) {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   const useAi = !/^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/Nicosia|Asia\/Famagusta|Arctic\/)/.test(zone);
 
-  const contact = `Please call or WhatsApp us on ${site.phone}, and we will be happy to help.`;
-  const price = site.roomPrice == null ? `Please call ${site.phone} for today's room price.` : `A room is ${site.currency} ${site.roomPrice.toLocaleString("en-IN")} per night.`;
+  const stop = t(".");
+  const contact = t(`Please call or WhatsApp us on ${site.phone}, and we will be happy to help.`);
+  const price = site.roomPrice ? `${t("One room, per night")}: ${site.roomPrice}${stop}` : t(`Please call ${site.phone} for today's room price.`);
   const ANSWERS = [
-    ["Rooms and price", /\b(room|price|cost|rate|kotha|kati)\b|कोठा|मूल्य|कति/i, `We have ${site.rooms} comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security. ${price}`],
-    ["Food menu", /\b(food|menu|eat|khana|momo|dinner|lunch|breakfast)\b|खाना|मेनु/i, `We serve ${site.menu.join(", ")}. The Food menu page has every dish.`],
-    ["Where are you?", /\b(where|location|address|direction|map|kaha)\b|कहाँ|ठेगाना/i, `We are at ${site.address}. The Contact page has a Google Maps link. If you are not sure of the way, call us on ${site.phone} and we will guide you.`],
-    ["How do I book?", /\b(book|booking|reserve|reservation|available)\b|बुक/i, "Open Book your stay and send us your dates. It is a request: we check that a room is free, then call you to confirm. You pay nothing online."],
+    ["Rooms and price", /\b(room|price|cost|rate|kotha|kati)\b|कोठा|रुम|मूल्य|भाडा|कति/i, `${t(`We have ${site.rooms} comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security.`)} ${price}`],
+    ["Food menu", /\b(food|menu|eat|khana|momo|dinner|lunch|breakfast)\b|खाना|खाजा|मेनु/i, `${t("On our menu:")} ${site.menu.join(", ")}${stop} ${t("The Food menu page has every dish.")}`],
+    ["Where are you?", /\b(where|location|address|direction|map|kaha)\b|कहाँ|ठेगाना/i, `${site.address}${stop} ${t(`The Contact page has a Google Maps link. If you are not sure of the way, call us on ${site.phone} and we will guide you.`)}`],
+    ["How do I book?", /\b(book|booking|reserve|reservation|available)\b|बुक/i, t("Open Book your stay and send us your dates. It is a request: we check that a room is free, then call you to confirm. You pay nothing online.")],
   ];
 
   function add(text, who) {
@@ -32,7 +33,7 @@ export function openChat({ api, site, panel, button }) {
   async function reply(text, ready) {
     add(text, "me");
     turns.push({ role: "user", text });
-    const waiting = add("Typing...", "us");
+    const waiting = add(t("Typing..."), "us");
     send.disabled = true;
     let answer = ready;
     if (!answer && useAi) {
@@ -46,7 +47,7 @@ export function openChat({ api, site, panel, button }) {
         if (res.ok) answer = (await res.json()).text;
       } catch { /* our own answers are used below */ }
     }
-    answer ||= ANSWERS.find(([, words]) => words.test(text))?.[2] || `I am not sure about that. ${contact}`;
+    answer ||= ANSWERS.find(([, words]) => words.test(text))?.[2] || `${t("I am not sure about that.")} ${contact}`;
     turns.push({ role: "model", text: answer });
     waiting.textContent = answer;
     log.scrollTop = log.scrollHeight;
@@ -55,7 +56,8 @@ export function openChat({ api, site, panel, button }) {
   }
 
   const quick = panel.querySelector(".chat-quick");
-  ANSWERS.forEach(([label, , answer]) => {
+  ANSWERS.forEach(([english, , answer]) => {
+    const label = t(english);
     const b = document.createElement("button");
     Object.assign(b, { type: "button", textContent: label, onclick: () => reply(label, answer) });
     quick.append(b);
@@ -74,7 +76,7 @@ export function openChat({ api, site, panel, button }) {
   };
   panel.querySelector(".chat-close").addEventListener("click", () => toggle(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) toggle(false); });
-  add("Namaste! Welcome to Mansarovar. How can we help you?", "us");
+  add(t("Namaste! Welcome to Mansarovar. How can we help you?"), "us");
   toggle(true);
   return toggle;
 }

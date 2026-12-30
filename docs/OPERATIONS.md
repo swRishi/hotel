@@ -1,5 +1,14 @@
 # Backup, recovery and problems
 
+## Guest reviews
+
+1. After a stay, set the booking to Completed.
+2. Press "Ask for a review on WhatsApp" and send the message.
+3. The review arrives in the Reviews tab. Press "Show on website".
+
+Only a guest with a completed booking can write one, once per stay. Never write reviews yourself,
+and do not hide an honest review because it is critical. Guests must be able to trust what they read.
+
 ## Backup
 
     npm run backup

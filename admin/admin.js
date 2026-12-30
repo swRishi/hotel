@@ -1,7 +1,7 @@
 // Mansarovar Guest House: staff panel
 const $ = (selector) => document.querySelector(selector);
 const STATUSES = { pending: "New request", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled" };
-const TITLES = { bookings: "Bookings", messages: "Messages", menu: "Menu and prices", subscribers: "Subscribers", security: "Security" };
+const TITLES = { bookings: "Bookings", messages: "Messages", reviews: "Guest reviews", menu: "Menu and prices", subscribers: "Subscribers", security: "Security" };
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
 let tab = "bookings";
 let bookings = [];
@@ -76,6 +76,7 @@ function guestMessage(b) {
   const stay = `${day(b.checkIn)} to ${day(b.checkOut)}, ${b.guests} guest(s), ${b.rooms} room(s)`;
   if (b.status === "confirmed") return `Namaste ${b.name}! Your booking at Mansarovar Guest House is CONFIRMED.\n\nReference: ${b.reference}\n${stay}\n\nWe look forward to welcoming you.`;
   if (b.status === "cancelled") return `Namaste ${b.name}, your booking ${b.reference} at Mansarovar Guest House (${stay}) is cancelled. Please call us if you have any questions.`;
+  if (b.status === "completed") return `Namaste ${b.name}, dhanyabad for staying at Mansarovar Guest House! We would love to hear how it was, good or bad. You can write a short review here: ${location.origin}/booking/status/ (reference ${b.reference} and your phone number).`;
   return `Namaste ${b.name}, this is Mansarovar Guest House about your booking request ${b.reference} (${stay}).`;
 }
 
@@ -95,7 +96,7 @@ function bookingCard(b) {
     el("div", { className: "row" },
       b.status === "pending" && el("button", { type: "button", className: "yes", textContent: "Confirm booking", onclick: () => run(() => setStatus(b, "confirmed")) }),
       el("a", { className: "button", href: `tel:${phone}`, textContent: `Call ${b.phone}` }),
-      el("a", { className: "button", target: "_blank", rel: "noopener", href: `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(guestMessage(b))}`, textContent: b.status === "confirmed" ? "Send confirmation on WhatsApp" : "WhatsApp" }),
+      el("a", { className: "button", target: "_blank", rel: "noopener", href: `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(guestMessage(b))}`, textContent: { confirmed: "Send confirmation on WhatsApp", completed: "Ask for a review on WhatsApp" }[b.status] || "WhatsApp" }),
       change, removeButton(`bookings/${b._id}`)));
 }
 
@@ -121,6 +122,22 @@ const views = {
         el("a", { className: "button", href: `mailto:${m.email}`, textContent: "Reply by email" }),
         el("button", { type: "button", textContent: m.read ? "Mark as new" : "Mark as read", onclick: () => run(async () => { await api(`messages/${m._id}`, "PATCH", { read: !m.read }); await refresh(); }) }),
         removeButton(`messages/${m._id}`)))) : [empty("No messages yet.")]));
+  },
+  async reviews() {
+    const items = await api("reviews");
+    const PILL = { waiting: ["pending", "New"], shown: ["confirmed", "On the website"], hidden: ["completed", "Hidden"] };
+    const change = (r, status, textContent, className = "") =>
+      el("button", { type: "button", className, textContent, onclick: () => run(async () => { await api(`reviews/${r._id}`, "PATCH", { status }); await refresh(); }) });
+    $("#list").replaceChildren(
+      el("p", { className: "muted", textContent: "Only guests with a completed stay can write a review. Please show honest reviews, also the critical ones, and hide only spam, insults or private details. The website shows the 6 newest." }),
+      ...(items.length ? items.map((r) => el("article", { className: "card" },
+        el("div", { className: "card-top" }, el("h2", { textContent: `${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)} ${r.name}` }), el("span", { className: `pill ${PILL[r.status][0]}`, textContent: PILL[r.status][1] })),
+        el("p", { textContent: r.text }),
+        el("p", { className: "muted", textContent: `${r.reference}  |  Stayed until ${day(r.stayed)}  |  Received ${when(r.createdAt)}` }),
+        el("div", { className: "row" },
+          r.status !== "shown" && change(r, "shown", "Show on website", "yes"),
+          r.status !== "hidden" && change(r, "hidden", "Hide"),
+          removeButton(`reviews/${r._id}`)))) : [empty("No reviews yet. After a stay, set the booking to Completed and use “Ask for a review on WhatsApp”.")]));
   },
   async subscribers() {
     const items = await api("subscribers");
@@ -242,7 +259,7 @@ const views = {
 
 async function counts() {
   const s = await api("stats");
-  for (const [id, n] of [["#nPending", s.pending], ["#nUnread", s.unread]]) {
+  for (const [id, n] of [["#nPending", s.pending], ["#nUnread", s.unread], ["#nReviews", s.reviews]]) {
     $(id).textContent = n;
     $(id).hidden = !n;
   }
