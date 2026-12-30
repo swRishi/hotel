@@ -97,13 +97,13 @@ export function pages(site) {
   return [
     {
       path: "/",
-      title: "Mansarovar Guest House | Peaceful riverside stay in Chhedagad, Jajarkot",
-      description: "A beautiful, peaceful riverside guest house in Chhedagad-12, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.",
+      title: "Mansarovar Guest House | Peaceful stay near the river in Chhedagad, Jajarkot",
+      description: "A beautiful, peaceful guest house near the river in Chhedagad-12, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.",
       body: `<section class="hero">
   <div class="hero-text">
     <p class="nepali" lang="ne">${esc(site.nameNepali)}</p>
-    <h1>A peaceful riverside stay in Chhedagad</h1>
-    <p>Relax, refresh and feel at home, beside the river and surrounded by green hills.</p>
+    <h1>A peaceful stay near the river in Chhedagad</h1>
+    <p>Relax, refresh and feel at home, near the river and surrounded by green hills.</p>
     <p class="years"><strong>${site.years}+</strong> <span>years of service</span></p>
     <div class="actions">
       <a class="btn btn-light" href="/booking/">Book your stay</a>
@@ -117,8 +117,8 @@ export function pages(site) {
 <section class="section wrap split">
   <h2>Welcome to Mansarovar Guest House</h2>
   <div class="prose">
-    <p>Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-12, Jajarkot. Surrounded by green hills and set beside the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.</p>
-    <p>For more than ${site.years} years, we have welcomed guests to our home by the river.</p>
+    <p>Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-12, Jajarkot. Surrounded by green hills and set near the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.</p>
+    <p>For more than ${site.years} years, we have welcomed guests to our home near the river.</p>
     <p>Whether you are visiting with family, coming for work or simply here to relax, you will always feel at home.</p>
     <p><a class="more" href="/about/">Our story and welcome</a></p>
   </div>
@@ -179,15 +179,15 @@ ${bookingBand(site)}`,
     {
       path: "/about/",
       title: "About us | Mansarovar Guest House, Jajarkot",
-      description: "Mansarovar Guest House is a beautiful, peaceful riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
+      description: "Mansarovar Guest House is a beautiful, peaceful guest house near the river in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
       heading: "About us",
-      body: `${pageHead("About us", "A beautiful, peaceful place to stay by the river in Managhat, in the centre of Chhedagad municipality.")}
+      body: `${pageHead("About us", "A beautiful, peaceful place to stay near the river in Managhat, in the centre of Chhedagad municipality.")}
 <div class="wrap">${photo("hotel-current", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
 <section class="section wrap split">
   <h2>Every guest is family</h2>
   <div class="prose">
     <p>We have been in service for more than ${site.years} years, and we still look after every guest like family.</p>
-    <p>Whether you are here for office work, a family trip, a training in our hall or a quiet break by the river, we want you to feel at home from the first Namaste.</p>
+    <p>Whether you are here for office work, a family trip, a training in our hall or a quiet break near the river, we want you to feel at home from the first Namaste.</p>
     <p>Settle into one of our ${site.rooms.count} comfortable rooms, enjoy fresh Nepali meals, and find everyday items in our attached shop.</p>
     <p>Send us your dates and one of us will call you personally to welcome you and confirm your stay.</p>
   </div>
@@ -280,7 +280,7 @@ ${bookingBand(site)}`,
     {
       path: "/experiences/",
       title: "Things to do in Chhedagad | Mansarovar Guest House",
-      description: "Campfires, river fishing and swimming beside Mansarovar Guest House in the village of Chhedagad-12, Jajarkot, Karnali Province.",
+      description: "Campfires, river fishing and swimming near Mansarovar Guest House in the village of Chhedagad-12, Jajarkot, Karnali Province.",
       heading: "Things to do",
       body: `${pageHead("Things to do", "Sunny days by the river, warm evenings around the fire.")}
 <figure class="village village-first">${photo("village-hd", "100vw", { priority: true })}</figure>

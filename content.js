@@ -84,7 +84,7 @@ export const SITE = {
     },
     {
       title: "River Fishing",
-      text: "Spend a relaxed day fishing in the river right beside us.",
+      text: "Spend a relaxed day fishing in the river near the guest house.",
     },
     {
       title: "River Swimming",

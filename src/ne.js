@@ -97,14 +97,14 @@ const TEXT = {
   "The village seen from the hillside above, with houses among green terraced fields beside a river": "डाँडाबाट देखिएको छेडागाडको गाउँ, नदी किनार र हरिया गरा खेतबीचका घरहरू।",
 
   // Home
-  "Mansarovar Guest House | Peaceful riverside stay in Chhedagad, Jajarkot": "मानसरोवर गेस्ट हाउस | छेडागाड, जाजरकोटमा नदी किनारको बसाइ",
-  "A beautiful, peaceful riverside guest house in Chhedagad-#, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.": "जाजरकोटको छेडागाड-# मा रहेको नदी किनारको गेस्ट हाउस। यहाँ पाँचवटा कोठा, नेपाली खाना, Wi-Fi र सेमिनार हल उपलब्ध छन्। कोठाका लागि अनलाइन बुकिङ अनुरोध पठाउन सकिन्छ।",
-  "A peaceful riverside stay in Chhedagad": "छेडागाडको प्राकृतिक परिवेशमा आत्मीय आतिथ्य",
-  "Relax, refresh and feel at home, beside the river and surrounded by green hills.": "नदीको कलकल आवाज, वरिपरिका हरिया डाँडा र शान्त वातावरणले यहाँको बसाइलाई अझ रमाइलो बनाउँछन्। यात्राको थकान मेटाउन, स्थानीय परिकारको स्वाद लिन र प्रकृतिको नजिक केही समय बिताउन मानसरोवर गेस्ट हाउसमा स्वागत छ।",
+  "Mansarovar Guest House | Peaceful stay near the river in Chhedagad, Jajarkot": "मानसरोवर गेस्ट हाउस | छेडागाड, जाजरकोटमा नदी नजिकैको बसाइ",
+  "A beautiful, peaceful guest house near the river in Chhedagad-#, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.": "जाजरकोटको छेडागाड-# मा नदी नजिकै रहेको गेस्ट हाउस। यहाँ पाँचवटा कोठा, नेपाली खाना, Wi-Fi र सेमिनार हल उपलब्ध छन्। कोठाका लागि अनलाइन बुकिङ अनुरोध पठाउन सकिन्छ।",
+  "A peaceful stay near the river in Chhedagad": "छेडागाडको प्राकृतिक परिवेशमा आत्मीय आतिथ्य",
+  "Relax, refresh and feel at home, near the river and surrounded by green hills.": "नदीको कलकल आवाज, वरिपरिका हरिया डाँडा र शान्त वातावरणले यहाँको बसाइलाई अझ रमाइलो बनाउँछन्। यात्राको थकान मेटाउन, स्थानीय परिकारको स्वाद लिन र प्रकृतिको नजिक केही समय बिताउन मानसरोवर गेस्ट हाउसमा स्वागत छ।",
   "Welcome to Mansarovar Guest House": "मानसरोवर गेस्ट हाउसको परिचय",
-  "Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-#, Jajarkot. Surrounded by green hills and set beside the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.": "मानसरोवर गेस्ट हाउस जाजरकोटको छेडागाड-# मा, डाँडाले घेरिएको नदी किनारमा छ। यहाँ बस्नका लागि आरामदायी कोठा र स्वादिला खानाको व्यवस्था छ।",
+  "Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-#, Jajarkot. Surrounded by green hills and set near the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.": "मानसरोवर गेस्ट हाउस जाजरकोटको छेडागाड-# मा, डाँडाले घेरिएको ठाउँमा नदी नजिकै छ। यहाँ बस्नका लागि आरामदायी कोठा र स्वादिला खानाको व्यवस्था छ।",
   "Whether you are visiting with family, coming for work or simply here to relax, you will always feel at home.": "परिवारसँग घुम्न आउनुभएको होस्, कामले आउनुभएको होस् वा यात्राका क्रममा केही समय आराम गर्न चाहनुभएको होस्, मानसरोवरमा तपाईंलाई आत्मीय स्वागत छ।",
-  "For more than # years, we have welcomed guests to our home by the river.": "हामी # वर्षभन्दा बढी समयदेखि यहाँ आउने पाहुनाको सेवा गर्दै आएका छौँ।",
+  "For more than # years, we have welcomed guests to our home near the river.": "हामी # वर्षभन्दा बढी समयदेखि यहाँ आउने पाहुनाको सेवा गर्दै आएका छौँ।",
   "We have been in service for more than # years, and we still look after every guest like family.": "मानसरोवर गेस्ट हाउस # वर्षभन्दा बढी समयदेखि सञ्चालनमा छ। हामी यहाँ आउने हरेक पाहुनालाई आत्मीय स्वागत गर्ने प्रयास गर्छौँ।",
   "Our story and welcome": "हाम्रो बारे थप जान्नुहोस्",
   "Rest well in our rooms": "आरामदायी कोठामा बस्नुहोस्",
@@ -129,11 +129,11 @@ const TEXT = {
 
   // About
   "About us | Mansarovar Guest House, Jajarkot": "हाम्रो बारे | मानसरोवर गेस्ट हाउस, जाजरकोट",
-  "Mansarovar Guest House is a beautiful, peaceful riverside guest house in Managhat, Chhedagad-#, Jajarkot, Karnali Province, Nepal.": "कर्णाली प्रदेशको जाजरकोट, छेडागाड-# मा नदी किनारमा रहेको मानसरोवर गेस्ट हाउसका सेवा, सुविधा र परिचयबारे जानकारी।",
+  "Mansarovar Guest House is a beautiful, peaceful guest house near the river in Managhat, Chhedagad-#, Jajarkot, Karnali Province, Nepal.": "कर्णाली प्रदेशको जाजरकोट, छेडागाड-# मा नदी नजिकै रहेको मानसरोवर गेस्ट हाउसका सेवा, सुविधा र परिचयबारे जानकारी।",
   "About us": "हाम्रो बारे",
-  "A beautiful, peaceful place to stay by the river in Managhat, in the centre of Chhedagad municipality.": "छेडागाडको प्राकृतिक परिवेशमा नदी किनारको शान्त बसाइ।",
+  "A beautiful, peaceful place to stay near the river in Managhat, in the centre of Chhedagad municipality.": "छेडागाडको प्राकृतिक परिवेशमा नदी नजिकैको शान्त बसाइ।",
   "Every guest is family": "पाहुनाको सेवामा",
-  "Whether you are here for office work, a family trip, a training in our hall or a quiet break by the river, we want you to feel at home from the first Namaste.": "कोही कार्यालयको कामले आउनुहुन्छ, कोही परिवारसँग घुम्न। कोही तालिम वा बैठकमा सहभागी हुन आउनुहुन्छ भने कोही नदी किनारमा केही दिन आराम गर्न। सबैको बसाइ सहज बनाउन हामी ध्यान दिन्छौँ।",
+  "Whether you are here for office work, a family trip, a training in our hall or a quiet break near the river, we want you to feel at home from the first Namaste.": "कोही कार्यालयको कामले आउनुहुन्छ, कोही परिवारसँग घुम्न। कोही तालिम वा बैठकमा सहभागी हुन आउनुहुन्छ भने कोही नदी नजिकै केही दिन आराम गर्न। सबैको बसाइ सहज बनाउन हामी ध्यान दिन्छौँ।",
   "Settle into one of our # comfortable rooms, enjoy fresh Nepali meals, and find everyday items in our attached shop.": "गेस्ट हाउसमा @वटा कोठा छन्। नेपाली परिकार यहीँ पकाइन्छन्। दैनिक आवश्यक सामान परिसरकै पसलमा पाइन्छ।",
   "Send us your dates and one of us will call you personally to welcome you and confirm your stay.": "बुकिङको अनुरोध आएपछि हामी आफैँ फोन गरेर कोठा उपलब्ध छ कि छैन र मूल्य कति हो भन्ने जानकारी दिन्छौँ। त्यसपछि मात्र बुकिङ पक्का हुन्छ।",
 
@@ -194,12 +194,12 @@ const TEXT = {
 
   // Things to do
   "Things to do in Chhedagad | Mansarovar Guest House": "छेडागाडमा घुमफिर र अनुभव | मानसरोवर गेस्ट हाउस",
-  "Campfires, river fishing and swimming beside Mansarovar Guest House in the village of Chhedagad-#, Jajarkot, Karnali Province.": "जाजरकोटको छेडागाड-# मा रहेको मानसरोवर गेस्ट हाउसमा बस्दा साँझ आगो ताप्न, नजिकैको नदीमा माछा मार्न र पौडी खेल्न सकिन्छ।",
+  "Campfires, river fishing and swimming near Mansarovar Guest House in the village of Chhedagad-#, Jajarkot, Karnali Province.": "जाजरकोटको छेडागाड-# मा रहेको मानसरोवर गेस्ट हाउसमा बस्दा साँझ आगो ताप्न, नजिकैको नदीमा माछा मार्न र पौडी खेल्न सकिन्छ।",
   "Sunny days by the river, warm evenings around the fire.": "दिउँसो नदी किनारमा, साँझ आगोको वरिपरि।",
   "Campfire Nights": "आगो ताप्दै बिताउने साँझ",
   "Share stories and laughter around a warm fire under the evening sky.": "साँझ परेपछि खुला आकाशमुनि आगो ताप्दै परिवार र साथीभाइसँग गफगाफ गर्न सकिन्छ।",
   "River Fishing": "नदीमा माछा मार्ने",
-  "Spend a relaxed day fishing in the river right beside us.": "गेस्ट हाउससँगैको नदीमा माछा मारेर फुर्सदको समय बिताउन सकिन्छ। जानुअघि नदीको अवस्था र स्थानीय नियमबारे हामीसँग बुझ्नुहोस्।",
+  "Spend a relaxed day fishing in the river near the guest house.": "गेस्ट हाउस नजिकैको नदीमा माछा मारेर फुर्सदको समय बिताउन सकिन्छ। जानुअघि नदीको अवस्था र स्थानीय नियमबारे हामीसँग बुझ्नुहोस्।",
   "River Swimming": "नदीमा पौडी खेल्ने",
   "Cool off in the fresh, natural river.": "गर्मीमा नदीमा पौडी खेलेर केही समय बिताउन सकिन्छ। तर पौडी खेल्नुअघि नदीको बहाव र पानीको अवस्था हामीसँग अवश्य बुझ्नुहोस्।",
   "Short or Long Stays": "छोटो वा लामो बसाइ",
