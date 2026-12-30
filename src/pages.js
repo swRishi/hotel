@@ -50,8 +50,8 @@ const pageHead = (title, intro) => `<div class="page-head wrap">
 const bookingBand = (site) => `<section class="band">
   <div class="wrap band-in">
     <div>
-      <h2>Tell us your dates</h2>
-      <p>Send a request and we will call you to confirm. You pay nothing on this website.</p>
+      <h2>We would love to host you</h2>
+      <p>Share your dates and we will call you to confirm your stay. No online payment needed.</p>
     </div>
     <div class="actions">
       <a class="btn btn-light" href="/booking/">Book your stay</a>
@@ -80,8 +80,8 @@ export function faqs(site) {
     ["How much does a room cost?", `Please call or send a WhatsApp message to ${site.phones[0]} for the current rate. We will tell you the price before you confirm.`],
     ["Do I have to pay online?", "No. This website never asks for card or bank details."],
     ["Is there Wi-Fi?", "Yes. Guests can use our Wi-Fi, and the property has CCTV security."],
-    ["Can I eat at the guest house?", "Yes. We cook breakfast, lunch and dinner, and serve snacks and tea. Some fish dishes need to be ordered in advance."],
-    ["Can you host a meeting or training?", "Yes. We have a hall for meetings, trainings and small gatherings. Call us with your date and the number of people."],
+    ["Can I eat at the guest house?", "Yes. We serve khana sets, roti tarkari, snacks, momo, chowmein, fried rice, and hot and cold drinks."],
+    ["Can you host a meeting or training?", "Yes. We have a hall for meetings, trainings and gatherings. Call us with your date and the number of people."],
     ["How do I change or cancel a request?", "Call us or send a WhatsApp message with your booking reference. Please tell us as early as you can."],
   ];
 }
@@ -96,13 +96,13 @@ export function pages(site) {
   return [
     {
       path: "/",
-      title: "Mansarovar Guest House | Riverside stay in Chhedagad, Jajarkot",
-      description: "A riverside guest house in Chhedagad-12, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.",
+      title: "Mansarovar Guest House | Peaceful riverside stay in Chhedagad, Jajarkot",
+      description: "A beautiful, peaceful riverside guest house in Chhedagad-12, Managhat, Jajarkot. Five rooms, Nepali meals, Wi-Fi and a seminar hall. Request your booking online.",
       body: `<section class="hero">
   <div class="hero-text">
     <p class="nepali" lang="ne">${esc(site.nameNepali)}</p>
-    <h1>A riverside stay in Chhedagad</h1>
-    <p>Five rooms, fresh Nepali meals and forested hills behind a timber balcony. Come for work, or stay longer for the river.</p>
+    <h1>A peaceful riverside stay in Chhedagad</h1>
+    <p>Wake up to green hills, eat fresh Nepali food and rest beside the river. At Mansarovar, you are welcomed like family.</p>
     <div class="actions">
       <a class="btn btn-light" href="/booking/">Book your stay</a>
       <a class="btn btn-line-light" ${wa}>WhatsApp us</a>
@@ -113,19 +113,19 @@ export function pages(site) {
 <div class="rail" aria-hidden="true"></div>
 
 <section class="section wrap split">
-  <h2>In the centre of the municipality, beside the river</h2>
+  <h2>Your peaceful home by the river</h2>
   <div class="prose">
-    <p>Mansarovar is a small guest house in Managhat, Chhedagad-12. People stay with us when they have work at the municipality, when they travel with family, and when they simply want a quiet few days by the water.</p>
-    <p>You will find a clean room, a hot meal and someone to help you.</p>
-    <p><a class="more" href="/about/">About the guest house</a></p>
+    <p>Mansarovar is a beautiful, peaceful guest house in Managhat, Chhedagad-12, with the river beside you and green hills all around. Come with family, come for work at the municipality, or come simply to slow down for a few days by the water.</p>
+    <p>A clean room, a hot meal and a warm Namaste are waiting for you.</p>
+    <p><a class="more" href="/about/">Our story and welcome</a></p>
   </div>
 </section>
 
 <section class="section tint">
   <div class="wrap split">
     <div>
-      <h2>Our rooms</h2>
-      <p>We have ${site.rooms.count} simple, comfortable rooms for families, groups and people travelling alone.</p>
+      <h2>Rest well in our rooms</h2>
+      <p>${site.rooms.count} comfortable rooms with clean shared bathrooms, ready for families, friends and solo travellers.</p>
     </div>
     <div>
       ${list(site.rooms.highlights, "ticks")}
@@ -138,28 +138,28 @@ export function pages(site) {
 <section class="section wrap">
   <div class="split">
     <div>
-      <h2>Nepali meals, cooked fresh</h2>
-      <p>Eat in our open dining space with a view of the river. If you are leaving early, ask us to pack your breakfast.</p>
-      <p><a class="more" href="/dining/">See the full menu</a></p>
+      <h2>Fresh food with a river view</h2>
+      <p>Sit in our open dining space, watch the river and enjoy a meal cooked fresh for you. Choose a veg, chicken, fish or egg khana set, or something lighter like momo and chowmein.</p>
+      <p><a class="more" href="/dining/">See our food menu</a></p>
     </div>
-  <ul class="menu" id="homeMenu">${site.menu[1].items.slice(0, 4).map((i) => menuRow(site, i)).join("")}</ul>
+  <ul class="menu" id="homeMenu">${site.menu[0].items.slice(0, 4).map((i) => menuRow(site, i)).join("")}</ul>
   </div>
 </section>
 
 <figure class="village">
   ${photo("village", "100vw")}
-  <figcaption class="wrap"><h2>The village, the fields and the river</h2><p>Terraced fields run down to the water, with hills on every side. <a href="/experiences/">What you can do here</a></p></figcaption>
+  <figcaption class="wrap"><h2>Discover our beautiful valley</h2><p>Green terraced fields, a clear river and hills on every side. <a href="/experiences/">What you can do here</a></p></figcaption>
 </figure>
 
 <section class="section wrap">
-  <h2>Also at the guest house</h2>
+  <h2>Everything for an easy stay</h2>
   ${pairs(site.facilities.filter((f) => /Hall|Wi-Fi|Shop/.test(f.title)))}
   <p><a class="more" href="/facilities/">All facilities</a></p>
 </section>
 
 <section class="section tint">
   <div class="wrap split">
-    <div><h2>Finding us</h2><p>${esc(site.address)}</p>
+    <div><h2>Easy to find, happy to welcome you</h2><p>${esc(site.address)}</p>
       <p><a class="more" href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>
     <div class="faq">${faqs(site).slice(0, 3).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
       <p><a class="more" href="/faq/">More questions</a></p></div>
@@ -170,16 +170,16 @@ ${bookingBand(site)}`,
     {
       path: "/about/",
       title: "About us | Mansarovar Guest House, Jajarkot",
-      description: "Mansarovar Guest House is a small riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
+      description: "Mansarovar Guest House is a beautiful, peaceful riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
       heading: "About us",
-      body: `${pageHead("About us", "A small guest house by the river in Managhat, in the centre of Chhedagad municipality.")}
+      body: `${pageHead("About us", "A beautiful, peaceful place to stay by the river in Managhat, in the centre of Chhedagad municipality.")}
 <div class="wrap">${photo("guesthouse", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
 <section class="section wrap split">
-  <h2>Who stays with us</h2>
+  <h2>Every guest is family</h2>
   <div class="prose">
-    <p>Many of our guests come to Chhedagad for municipality or office work. Others come with family, with a group, or for a training in our hall. Some come for the river.</p>
-    <p>We have ${site.rooms.count} rooms, Nepali meals from breakfast to dinner, and a small shop for everyday items.</p>
-    <p>When you send a booking request, a person from the guest house reads it and calls you back.</p>
+    <p>Whether you are here for office work, a family trip, a training in our hall or a quiet break by the river, we want you to feel at home from the first Namaste.</p>
+    <p>Settle into one of our ${site.rooms.count} comfortable rooms, enjoy fresh Nepali meals, and find everyday items in our attached shop.</p>
+    <p>Send us your dates and one of us will call you personally to welcome you and confirm your stay.</p>
   </div>
 </section>
 ${bookingBand(site)}`,
@@ -189,7 +189,7 @@ ${bookingBand(site)}`,
       title: "Rooms | Mansarovar Guest House, Chhedagad",
       description: "Five comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security in Chhedagad-12, Jajarkot. Request a booking online.",
       heading: "Rooms",
-      body: `${pageHead("Rooms", `We have ${site.rooms.count} rooms for families, groups and people travelling alone.`)}
+      body: `${pageHead("Rooms", `${site.rooms.count} comfortable, peaceful rooms where families, friends and solo travellers can truly rest.`)}
 <section class="wrap room">
   <div>
     <h2>What every room includes</h2>
@@ -205,9 +205,9 @@ ${bookingBand(site)}`,
 <section class="section wrap split">
   <h2>Good to know</h2>
   <div class="prose">
-    <p>Bathrooms are shared between rooms.</p>
-    <p>If you are a group, you can request up to ${site.rooms.count} rooms in one booking.</p>
-    <p>Tell us about small children, older guests or a late arrival in the notes, so we can prepare.</p>
+    <p>Our bathrooms are shared between rooms, and we keep them clean.</p>
+    <p>Coming together? Groups can request all ${site.rooms.count} rooms in one booking.</p>
+    <p>Tell us about small children, older guests or a late arrival in the notes, so everything is ready when you arrive.</p>
   </div>
 </section>`,
     },
@@ -216,7 +216,7 @@ ${bookingBand(site)}`,
       title: "Facilities | Mansarovar Guest House, Jajarkot",
       description: "Riverside dining, seminar hall, Wi-Fi, CCTV security and an attached shop at Mansarovar Guest House in Chhedagad, Jajarkot.",
       heading: "Facilities",
-      body: `${pageHead("Facilities", "What you can use during your stay.")}
+      body: `${pageHead("Facilities", "Thoughtful comforts to make your stay easy and happy.")}
 <section class="wrap after-head">${pairs(site.facilities)}</section>
 <section class="section wrap split">
   <h2>Planning a meeting or training?</h2>
@@ -227,12 +227,12 @@ ${bookingBand(site)}`,
     },
     {
       path: "/dining/",
-      title: "Dining and menu | Mansarovar Guest House, Chhedagad",
-      description: "Dal bhat, local chicken, river fish, momo and more, served in an open riverside dining space in Chhedagad, Jajarkot.",
-      heading: "Dining and menu",
-      body: `${pageHead("Dining and menu", "Nepali food cooked fresh, served in an open dining space with a view of the river.")}
+      title: "Food and drinks menu | Mansarovar Guest House, Chhedagad",
+      description: "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served in an open riverside dining space in Chhedagad, Jajarkot.",
+      heading: "Food and drinks",
+      body: `${pageHead("Food and drinks", "Hearty khana, hot tea and cold drinks, served fresh beside the river.")}
 <div class="wrap menus after-head" id="fullMenu">${menuBlocks(site)}</div>
-<section class="section wrap"><p class="note">Dishes and prices can change with the season. Call <a href="${tel}">${site.phones[0]}</a> to check today's menu or to order fish in advance.</p></section>
+<section class="section wrap"><p class="note">Dishes and prices can change with the season. Call <a href="${tel}">${site.phones[0]}</a> to check today's menu.</p></section>
 ${bookingBand(site)}`,
     },
     {
@@ -240,7 +240,7 @@ ${bookingBand(site)}`,
       title: "Things to do in Chhedagad | Mansarovar Guest House",
       description: "Campfires, river fishing and swimming beside Mansarovar Guest House in the village of Chhedagad-12, Jajarkot, Karnali Province.",
       heading: "Things to do",
-      body: `${pageHead("Things to do", "Slow days by the river, and a fire in the evening.")}
+      body: `${pageHead("Things to do", "Sunny days by the river, warm evenings around the fire.")}
 <figure class="village village-first">${photo("village", "100vw", { priority: true })}</figure>
 <section class="section wrap">${pairs(site.activities)}
 <p class="note">Rivers change quickly, especially after rain. Ask us about the water before you swim or fish, and keep children close.</p></section>
@@ -251,7 +251,7 @@ ${bookingBand(site)}`,
       title: "Book your stay | Mansarovar Guest House",
       description: "Send a booking request to Mansarovar Guest House in Chhedagad, Jajarkot. We call you to confirm. No online payment.",
       heading: "Book your stay",
-      body: `${pageHead("Book your stay", "Send us your dates. This is a request: we check that a room is free, then call you to confirm.")}
+      body: `${pageHead("Book your stay", "We are excited to welcome you. Send your request, and we will check that a room is free and call you to confirm.")}
 <div class="wrap book after-head">
   <form id="bookingForm" class="form" novalidate>
     <p class="wake" id="wake" role="status" hidden></p>
@@ -275,7 +275,7 @@ ${bookingBand(site)}`,
     <noscript><p class="errors">The form needs JavaScript. Please call ${site.phones[0]} to book.</p></noscript>
   </form>
   <section id="bookingDone" class="done" tabindex="-1" hidden>
-    <h2>We have your request</h2>
+    <h2>Thank you! We have your request</h2>
     <p id="doneText"></p>
     <p class="ref"><span>Booking reference</span><strong id="doneRef"></strong></p>
     <p>Keep this reference. Your stay is not confirmed until we call you.</p>
@@ -311,7 +311,7 @@ ${bookingBand(site)}`,
       title: "Contact and directions | Mansarovar Guest House",
       description: "Call 9868299553, send a WhatsApp message or find Mansarovar Guest House in Chhedagad-12, Managhat, Jajarkot, Nepal.",
       heading: "Contact and directions",
-      body: `${pageHead("Contact and directions", "Calling or WhatsApp is the quickest way to reach us.")}
+      body: `${pageHead("Contact and directions", "Namaste! We are happy to help. Call or WhatsApp us for the quickest reply.")}
 <div class="wrap contact after-head">
   <dl class="ledger">
     <div><dt>Phone</dt><dd>${phoneLinks(site)}</dd></div>

@@ -92,7 +92,7 @@ function showSaved({ currency, notice, roomPrice, menu }) {
   const rows = (items) => node("ul", "menu", ...items.map(row));
 
   $$("[data-room-price] .price").forEach((el) => { el.textContent = money(roomPrice); });
-  $("#homeMenu")?.replaceChildren(...(menu[1] || menu[0]).items.slice(0, 4).map(row));
+  $("#homeMenu")?.replaceChildren(...menu[0].items.slice(0, 4).map(row));
   $("#fullMenu")?.replaceChildren(...menu.map((section) =>
     node("section", "menu-group", node("h2", "", section.category), rows(section.items))));
   $("#notice").textContent = notice;
