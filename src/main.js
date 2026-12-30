@@ -74,19 +74,36 @@ document.addEventListener("keydown", (e) => {
   menuButton.focus();
 });
 
-// ---------- Prices and notice saved in the admin panel ----------
-if ($("[data-price]")) {
+// ---------- Menu, prices and notice saved in the admin panel ----------
+function node(tag, className, ...children) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.append(...children); // text only, so saved names can never run as code
+  return element;
+}
+
+function showSaved({ currency, notice, roomPrice, menu }) {
+  const money = (value) => (value == null ? "Ask us" : `${currency} ${value.toLocaleString("en-IN")}`);
+  const row = (item) => {
+    const dish = node("span", "dish", item.name);
+    if (item.note) dish.append(" ", node("small", "", item.note));
+    return node("li", "", dish, ...(item.price == null ? [] : [node("span", "price", money(item.price))]));
+  };
+  const rows = (items) => node("ul", "menu", ...items.map(row));
+
+  $$("[data-room-price] .price").forEach((el) => { el.textContent = money(roomPrice); });
+  $("#homeMenu")?.replaceChildren(...menu[0].items.slice(0, 4).map(row));
+  $("#fullMenu")?.replaceChildren(...menu.map((section) =>
+    node("section", "menu-group", node("h2", "", section.category), rows(section.items))));
+  $("#notice").textContent = notice;
+  $("#notice").hidden = !notice;
+}
+
+if ($("[data-room-price], #homeMenu, #fullMenu")) {
   fetch(`${API}/api/site`, { signal: AbortSignal.timeout(60000) })
     .then((res) => (res.ok ? res.json() : Promise.reject()))
-    .then(({ currency, prices, notice }) => {
-      $$("[data-price]").forEach((node) => {
-        const value = prices[node.dataset.price];
-        if (value != null) node.textContent = `${currency} ${value.toLocaleString("en-IN")}`;
-      });
-      $("#notice").textContent = notice;
-      $("#notice").hidden = !notice;
-    })
-    .catch(() => {}); // the page already shows "Ask us"
+    .then(showSaved)
+    .catch(() => {}); // the page already shows the menu from content.js
 }
 
 // Start the backend as soon as someone goes for a booking link

@@ -1,9 +1,9 @@
 // ============================================================
 //  SITE CONTENT: edit this file to change text, phones, rooms,
 //  facilities, and menu prices. Restart the server after changes.
-//  price: a number (for example 150) or null to show "Ask us".
-//  Prices and the notice can also be changed from the admin panel,
-//  and a price saved there wins over the one written here.
+//  price: a number (for example 150) or null to show no price.
+//  The menu, prices and notice can also be changed from the admin panel,
+//  and what is saved there replaces what is written here.
 // ============================================================
 
 export const SITE = {
@@ -13,7 +13,9 @@ export const SITE = {
   currency: "Rs.",
   phones: ["9868299553", "9845741399"],
   whatsapp: "9868299553",
-  facebook: "https://www.facebook.com/share/1EMEiDoMEr/",
+  email: "guesthousemansarovar@gmail.com",
+  facebook: "https://www.facebook.com/MansarovarGuestHouseNepal",
+  instagram: "https://www.instagram.com/mansarovarguesthouse/",
   address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Mansarovar+Guest+House+Chhedagad+Jajarkot",
@@ -40,93 +42,121 @@ export const SITE = {
   facilities: [
     {
       title: "Five Comfortable Rooms",
-      text: "Five rooms with shared clean bathroom facilities, suitable for families, groups, and solo travellers.",
+      text: "Peaceful rooms with clean shared bathrooms, lovely for families, groups and solo travellers.",
     },
     {
       title: "Riverside Dining",
-      text: "An open dining space with a view of the river, for breakfast, lunch, and evening meals.",
+      text: "Enjoy fresh food in our open dining space while the river flows by.",
     },
     {
       title: "Seminar Hall",
-      text: "A hall for meetings, trainings, and small gatherings.",
+      text: "A welcoming hall for your meetings, trainings and gatherings.",
     },
     {
       title: "Wi-Fi and CCTV",
-      text: "Wi-Fi access and CCTV security for your peace of mind.",
+      text: "Stay connected, and rest easy with CCTV security.",
     },
     {
       title: "Attached Shop",
-      text: "Buy everyday items from the shop inside the guest house.",
+      text: "Everyday items close at hand, right inside the guest house.",
     },
     {
       title: "Central Location",
-      text: "In the municipality centre, convenient for municipality work and official visits.",
+      text: "In the municipality centre, so your work and official visits are close by.",
     },
   ],
 
   activities: [
     {
       title: "Campfire Nights",
-      text: "Relax around a campfire in the evening.",
+      text: "Share stories and laughter around a warm fire under the evening sky.",
     },
     {
       title: "River Fishing",
-      text: "Go fishing in the river next to the guest house.",
+      text: "Spend a relaxed day fishing in the river right beside us.",
     },
     {
       title: "River Swimming",
-      text: "Swim in the natural river.",
+      text: "Cool off in the fresh, natural river.",
     },
     {
       title: "Short or Long Stays",
-      text: "A comfortable base for weekend breaks or longer holidays.",
+      text: "Come for a weekend or stay longer. You are always welcome.",
     },
   ],
 
   menu: [
     {
-      category: "Breakfast",
+      category: "Khana Sets",
       items: [
-        { name: "Tea", price: null },
-        { name: "Bread, biscuits and cookies", price: null },
-        { name: "Chana anda (chickpea and egg)", price: null },
-        { name: "Roti with tarkari", price: null },
-        {
-          name: "Packed breakfast to take home",
-          price: null,
-          note: "On request",
-        },
+        { name: "Veg Khana Set", price: null },
+        { name: "Chicken Khana Set", price: null },
+        { name: "Fish Khana Set", price: null },
+        { name: "Egg Khana Set", price: null },
       ],
     },
     {
-      category: "Lunch and Dinner",
+      category: "Roti and Tarkari",
       items: [
-        { name: "Dal bhat tarkari", price: null },
-        { name: "Chicken curry", price: null },
-        { name: "Local chicken", price: null },
-        { name: "Meat dishes", price: null },
-        { name: "Ramen noodles", price: null },
+        { name: "Roti Tarkari", price: null },
+        { name: "Roti Fish Curry", price: null },
+        { name: "Roti Chicken Curry", price: null },
+        { name: "Roti Omelette", price: null },
       ],
     },
     {
-      category: "River Fish",
+      category: "Khaja and Snacks",
       items: [
-        { name: "Local river fish curry", price: null },
-        {
-          name: "Fish dishes (different styles)",
-          price: null,
-          note: "Order in advance",
-        },
-      ],
-    },
-    {
-      category: "Snacks and Tea",
-      items: [
-        { name: "Chowmein", price: null },
-        { name: "Momo", price: null },
-        { name: "Samosa", price: null },
         { name: "Chana", price: null },
-        { name: "Tea with snacks", price: null },
+        { name: "Chana Anda", price: null },
+        { name: "Samosa", price: null },
+        { name: "Pakoda", price: null },
+        { name: "Chauchau Sadheko", price: null },
+        { name: "Aloo Fry", price: null },
+      ],
+    },
+    {
+      category: "Momo, Chowmein and Rice",
+      items: [
+        { name: "Veg Chowmein", price: null },
+        { name: "Chicken Chowmein", price: null },
+        { name: "Veg Momo", price: null },
+        { name: "Chicken Momo", price: null },
+        { name: "Fried Rice", price: null },
+      ],
+    },
+    {
+      category: "Tea and Coffee",
+      items: [
+        { name: "Milk Tea", price: null },
+        { name: "Black Tea", price: null },
+        { name: "Lemon Tea", price: null },
+        { name: "Milk Coffee", price: null },
+        { name: "Black Coffee", price: null },
+      ],
+    },
+    {
+      category: "Cold Drinks",
+      items: [
+        { name: "Coke", price: null },
+        { name: "Fanta", price: null },
+        { name: "Sprite", price: null },
+        { name: "Mineral Water", price: null },
+        { name: "Fresh Juice", price: null },
+        { name: "Lassi", price: null },
+        { name: "Mountain Dew", price: null },
+        { name: "Red Bull", price: null },
+        { name: "Xtreme", price: null },
+        { name: "Frooti", price: null },
+      ],
+    },
+    {
+      category: "Beer, Wine and Spirits",
+      items: [
+        { name: "Beer", price: null },
+        { name: "Wine", price: null },
+        { name: "Vodka", price: null },
+        { name: "Rum", price: null },
       ],
     },
   ],

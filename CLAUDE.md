@@ -2,7 +2,7 @@
 
 - Read README.md first. Keep the stack: Express, MongoDB, plain HTML/CSS/JS. Avoid new dependencies.
 - Never invent facts about the hotel (prices, reviews, distances, ratings, facilities). Only `content.js` and the owner are sources.
-- Only the photos in `photos/` may be used. No stock or generated photographs.
+- Only the photos in `photos/` may be used. The hotel photo was edited at the owner's request to show how it looks today.
 - A booking is a request. Never word it as confirmed or show availability.
 - Retried bookings are safe because the record ID comes from the Idempotency-Key header. Keep that.
 - The admin API must stay same-origin: no CORS on `/api/admin`.

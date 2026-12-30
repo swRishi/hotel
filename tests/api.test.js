@@ -97,13 +97,19 @@ test("admin can log in, manage bookings and download CSV", async () => {
   assert.ok(csv.data.includes(`"'=SUM(1)"`), "formulas are made safe");
 });
 
-test("a price saved by staff shows on the website", async () => {
-  assert.equal((await admin("PUT", "/api/admin/settings", { notice: "Hello", prices: [{ key: "room", price: 123 }, { key: "bad", price: 1 }] })).status, 200);
+test("menu and prices saved by staff show on the website", async () => {
+  const before = (await call("GET", "/api/site")).data;
+  assert.equal(before.menu[0].items[0].name, "Veg Khana Set");
+  const menu = [{ category: "खाना", items: [{ name: "Mutton <b>curry</b>", note: "", price: 450 }, { name: "दाल भात", note: "Set", price: null }] }];
+  assert.equal((await admin("PUT", "/api/admin/settings", { notice: "Hello", roomPrice: 123, menu })).status, 200);
   const { data } = await call("GET", "/api/site");
-  assert.equal(data.prices.room, 123);
-  assert.equal(data.prices.bad, undefined);
+  assert.equal(data.roomPrice, 123);
   assert.equal(data.notice, "Hello");
-  assert.equal((await admin("PUT", "/api/admin/settings", { prices: [{ key: "room", price: -1 }] })).status, 400);
+  assert.deepEqual(data.menu, menu);
+  for (const bad of [{ roomPrice: -1, menu }, { roomPrice: null, menu: [] }, { roomPrice: null, menu: [{ category: "A", items: [{ name: "", price: 1 }] }] }]) {
+    assert.equal((await admin("PUT", "/api/admin/settings", bad)).status, 400);
+  }
+  assert.equal((await call("PUT", "/api/admin/settings", { roomPrice: 1, menu })).status, 401);
 });
 
 test("too many requests are stopped", async () => {
