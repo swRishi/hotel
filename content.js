@@ -1,7 +1,7 @@
 // ============================================================
 //  SITE CONTENT: edit this file to change text, phones, rooms,
 //  facilities, and menu prices. Restart the server after changes.
-//  price: a number (for example 150) or null to show "Ask us".
+//  price: a number (for example 150) or null to show no price.
 //  The menu, prices and notice can also be changed from the admin panel,
 //  and what is saved there replaces what is written here.
 // ============================================================
@@ -99,15 +99,20 @@ export const SITE = {
       category: "Roti and Tarkari",
       items: [
         { name: "Roti Tarkari", price: null },
+        { name: "Roti Fish Curry", price: null },
+        { name: "Roti Chicken Curry", price: null },
+        { name: "Roti Omelette", price: null },
       ],
     },
     {
       category: "Khaja and Snacks",
       items: [
         { name: "Chana", price: null },
-        { name: "Anda Chana", price: null },
+        { name: "Chana Anda", price: null },
         { name: "Samosa", price: null },
         { name: "Pakoda", price: null },
+        { name: "Chauchau Sadheko", price: null },
+        { name: "Aloo Fry", price: null },
       ],
     },
     {
@@ -139,6 +144,10 @@ export const SITE = {
         { name: "Mineral Water", price: null },
         { name: "Fresh Juice", price: null },
         { name: "Lassi", price: null },
+        { name: "Mountain Dew", price: null },
+        { name: "Red Bull", price: null },
+        { name: "Xtreme", price: null },
+        { name: "Frooti", price: null },
       ],
     },
     {

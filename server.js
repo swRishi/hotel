@@ -344,12 +344,45 @@ app.post("/api/admin/login", loginLimiter, wrap(async (req, res) => {
   const match = await bcrypt.compare(password, admin ? admin.passwordHash : DUMMY_HASH);
   if (!admin || !match) return res.status(401).json({ error: "Invalid email or password" });
 
+  startSession(res, admin);
+  res.json({ ok: true, email: admin.email });
+}));
+
+function startSession(res, admin) {
   const token = jwt.sign({ sub: admin._id.toString(), role: "admin" }, process.env.JWT_SECRET, {
     algorithm: "HS256",
     expiresIn: "8h",
   });
   res.cookie(COOKIE_NAME, token, cookieOptions(SESSION_MS));
-  res.json({ ok: true, email: admin.email });
+}
+
+// Creates a staff account, or sets a new password for an existing one.
+// Works only with the secret ADMIN_SIGNUP_CODE from the hosting settings, and
+// is switched off when that setting is missing or shorter than 12 characters.
+const sameText = (a, b) => {
+  const digest = (text) => crypto.createHash("sha256").update(text).digest();
+  return crypto.timingSafeEqual(digest(a), digest(b));
+};
+
+app.post("/api/admin/signup", loginLimiter, wrap(async (req, res) => {
+  const body = req.body || {};
+  const secret = (process.env.ADMIN_SIGNUP_CODE || "").trim();
+  if (secret.length < 12) return res.status(403).json({ error: "Sign-up is switched off" });
+  if (!sameText(clean(body.code, 200), secret)) return res.status(403).json({ error: "The sign-up code is not correct" });
+
+  const email = clean(body.email, 254).toLowerCase();
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Please enter a valid email address" });
+  if (password.length < 12 || password.length > 72) {
+    return res.status(400).json({ error: "The password needs 12 to 72 characters" });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  let admin = await Admin.findOne({ email });
+  if (admin) await Admin.updateOne({ _id: admin._id }, { passwordHash });
+  else admin = await Admin.create({ email, passwordHash });
+  startSession(res, admin);
+  res.status(201).json({ ok: true, email });
 }));
 
 app.post("/api/admin/logout", (req, res) => {
@@ -449,22 +482,30 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Something went wrong. Please call us directly." });
 });
 
-// ---------- First admin account ----------
-// Runs only when no admin exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD once,
-// then remove both from Render's environment settings.
+// ---------- Admin account ----------
+// Runs at every start. ADMIN_EMAIL and ADMIN_PASSWORD create the admin, or give
+// an existing admin a new password. Only someone who can open the hosting
+// settings can do this. Remove both after logging in.
 async function ensureAdmin() {
-  if ((await Admin.countDocuments()) > 0) return;
-
   const email = clean(process.env.ADMIN_EMAIL, 254).toLowerCase();
   const password = process.env.ADMIN_PASSWORD || "";
+  if (!email && !password) {
+    if ((await Admin.countDocuments()) === 0) {
+      console.error("No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
+    }
+    return;
+  }
   if (!EMAIL_RE.test(email) || password.length < 12) {
-    console.error("No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
+    console.error("Admin login not changed: ADMIN_EMAIL must be an email and ADMIN_PASSWORD needs 12+ characters.");
     return;
   }
 
+  const admin = await Admin.findOne({ email }).select("+passwordHash");
+  if (admin && (await bcrypt.compare(password, admin.passwordHash))) return;
   const passwordHash = await bcrypt.hash(password, 12);
-  await Admin.create({ email, passwordHash });
-  console.log("Admin account created. Remove ADMIN_EMAIL and ADMIN_PASSWORD from your environment settings.");
+  if (admin) await Admin.updateOne({ _id: admin._id }, { passwordHash });
+  else await Admin.create({ email, passwordHash });
+  console.log(`Admin login ${admin ? "updated" : "created"}. Remove ADMIN_EMAIL and ADMIN_PASSWORD after logging in.`);
 }
 
 // ---------- Start ----------
@@ -475,7 +516,7 @@ async function connectDatabase() {
     try {
       await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
       console.log("Database connected");
-      return await ensureAdmin();
+      break;
     } catch (err) {
       const wait = Math.min(2 ** attempt, 60);
       console.error(`Database connection failed (${err.message}). Next try in ${wait}s`);
@@ -483,6 +524,8 @@ async function connectDatabase() {
       await new Promise((resolve) => setTimeout(resolve, wait * 1000));
     }
   }
+  // A problem here must not stop bookings from working
+  await ensureAdmin().catch((err) => console.error("Admin login check failed:", err.message));
 }
 
 await build();
