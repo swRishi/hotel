@@ -15,7 +15,7 @@ const sentences = (site) => {
   const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
   return [
     ['Mansarovar <span>Guest House</span>', 'मानसरोवर <span>गेस्ट हाउस</span>'],
-    [`served fresh beside the river. Call ${phone} for today's prices.`, `यहाँ तयार गरिने खाना, तातो चिया र कफीको स्वाद लिनुहोस्। आजको मूल्य बुझ्न ${phone} मा फोन गर्नुहोस्।`],
+    [`served fresh indoors or outside with a river view. Call ${phone} for today's prices.`, `यहाँ तयार गरिने खाना, तातो चिया र कफीको स्वाद लिनुहोस्। आजको मूल्य बुझ्न ${phone} मा फोन गर्नुहोस्।`],
     ["Hearty khana, hot tea and cold drinks, ", ""],
     [`Call ${phones(" and ")} with your date and the number of people. We can arrange rooms and meals for your group at the same time.`, `मिति र सहभागीको सङ्ख्या बताएर ${phones(" वा ")} मा फोन गर्नुहोस्। समूहका लागि कोठा र खानाको व्यवस्था पनि मिलाउन सकिन्छ।`],
     ['No payment now. By sending this you agree to our <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.', 'अहिले नै भुक्तानी गर्नुपर्दैन। अनुरोध पठाउँदा तपाईं <a href="/terms/">नियम तथा सर्तहरू</a> र <a href="/privacy/">गोपनीयता नीति</a>सँग सहमत हुनुहुन्छ।'],
@@ -114,8 +114,8 @@ const TEXT = {
   "CCTV security": "परिसरमा सीसीटीभी निगरानी",
   "Peaceful surroundings": "शान्त वातावरण",
   "See room details": "कोठाको विवरण हेर्नुहोस्",
-  "Fresh food with a river view": "नदी किनारको भोजनस्थलमा स्वादिलो खाना",
-  "Sit in our open dining space, watch the river and enjoy a meal cooked fresh for you. Choose a veg, chicken, fish or egg khana set, or something lighter like momo and chowmein.": "खुला भोजनस्थलबाट नदी देखिन्छ। यहाँ शाकाहारी, कुखुराको मासु, माछा वा अण्डासहितका खाना सेट रोज्न सकिन्छ। हल्का खाजाका लागि मोमो र चाउमिन पनि पाइन्छ।",
+  "Fresh food with a river view": "नदीको मनोरम दृश्यसँगै स्वादिलो खाना",
+  "Eat in our indoor dining hall, or sit outside and enjoy the view of the river. Choose a veg, chicken, fish or egg khana set, or something lighter like momo and chowmein.": "भित्र भोजन कक्ष छ। बाहिर बसेर नदीको मनोरम दृश्य हेर्दै खाना खाने सुविधा पनि छ। यहाँ शाकाहारी, कुखुराको मासु, माछा वा अण्डासहितका खाना सेट रोज्न सकिन्छ। हल्का खाजाका लागि मोमो र चाउमिन पनि पाइन्छ।",
   "See our food menu": "खानाको मेनु हेर्नुहोस्",
   "Discover our beautiful valley": "छेडागाडको परिवेश",
   "Green terraced fields, a clear river and hills on every side.": "हरिया गरा खेत, बगिरहेको नदी र चारैतिर डाँडा।",
@@ -151,12 +151,12 @@ const TEXT = {
 
   // Facilities
   "Facilities | Mansarovar Guest House, Jajarkot": "सुविधाहरू | मानसरोवर गेस्ट हाउस, जाजरकोट",
-  "Riverside dining, seminar hall, Wi-Fi, CCTV security and an attached shop at Mansarovar Guest House in Chhedagad, Jajarkot.": "छेडागाड, जाजरकोटस्थित मानसरोवर गेस्ट हाउसका सुविधामा नदी किनारको भोजनस्थल, सेमिनार हल, Wi-Fi, सीसीटीभी निगरानी र परिसरमै रहेको पसल पर्छन्।",
+  "Indoor and outdoor dining, seminar hall, Wi-Fi, CCTV security and an attached shop at Mansarovar Guest House in Chhedagad, Jajarkot.": "छेडागाड, जाजरकोटस्थित मानसरोवर गेस्ट हाउसका सुविधामा भित्री र बाहिरी भोजनस्थल, सेमिनार हल, Wi-Fi, सीसीटीभी निगरानी र परिसरमै रहेको पसल पर्छन्।",
   "Thoughtful comforts to make your stay easy and happy.": "पाहुनाको बसाइ सहज बनाउन यहाँ विभिन्न सुविधा उपलब्ध छन्।",
   "Five Comfortable Rooms": "पाँचवटा आरामदायी कोठा",
   "Peaceful rooms with clean shared bathrooms, lovely for families, groups and solo travellers.": "परिवार, समूह वा एक्लै यात्रा गर्ने पाहुनाका लागि आरामदायी कोठा उपलब्ध छन्। यहाँका बाथरुम साझा प्रयोगका हुन्।",
-  "Riverside Dining": "नदी किनारको भोजनस्थल",
-  "Enjoy fresh food in our open dining space while the river flows by.": "खुला भोजनस्थलमा बसेर नदीको दृश्य हेर्दै खाना खान सकिन्छ।",
+  "Indoor and Outdoor Dining": "भित्री र बाहिरी भोजनस्थल",
+  "Eat in our indoor dining hall, or sit outside and enjoy a lovely view of the river with your meal.": "भित्र भोजन कक्ष छ। बाहिर बसेर नदीको मनोरम दृश्य हेर्दै खाना खाने सुविधा पनि छ।",
   "Seminar Hall": "सेमिनार हल",
   "A welcoming hall for your meetings, trainings and gatherings.": "बैठक, तालिम र सामूहिक कार्यक्रमका लागि हल उपलब्ध छ।",
   "Wi-Fi and CCTV": "Wi-Fi र सीसीटीभी",
@@ -172,9 +172,9 @@ const TEXT = {
 
   // Groups
   "Groups, seminars and trainings | Mansarovar Guest House, Jajarkot": "समूह, सेमिनार र तालिम | मानसरोवर गेस्ट हाउस, जाजरकोट",
-  "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and riverside meals in one place. Send your enquiry online.": "छेडागाड, जाजरकोटमा सेमिनार, तालिम, बैठक वा सामूहिक बसाइका लागि हल, कोठा र खानाको व्यवस्था एउटै ठाउँमा छ। कार्यक्रमको विवरण अनलाइन पठाउन सकिन्छ।",
+  "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and meals in one place. Send your enquiry online.": "छेडागाड, जाजरकोटमा सेमिनार, तालिम, बैठक वा सामूहिक बसाइका लागि हल, कोठा र खानाको व्यवस्था एउटै ठाउँमा छ। कार्यक्रमको विवरण अनलाइन पठाउन सकिन्छ।",
   "Groups and seminars": "समूह तथा सेमिनार",
-  "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.": "हल, कोठा र खानाको व्यवस्था एउटै परिसरमा छ। कार्यक्रमको विवरण पठाउनुहोस्। थप जानकारीका लागि हामी तपाईंलाई फोन गर्नेछौँ।",
+  "Hall, rooms and fresh meals in one place. Tell us your plan and we will call you.": "हल, कोठा र खानाको व्यवस्था एउटै परिसरमा छ। कार्यक्रमको विवरण पठाउनुहोस्। थप जानकारीका लागि हामी तपाईंलाई फोन गर्नेछौँ।",
   "Your plan": "कार्यक्रमको विवरण",
   "Type of group": "कार्यक्रमको प्रकार",
   "Training": "तालिम",
@@ -185,11 +185,11 @@ const TEXT = {
   "Meals": "खाना",
   "Office or organisation": "कार्यालय वा संस्थाको नाम",
   "Send group enquiry": "विवरण पठाउनुहोस्",
-  "We have # rooms with shared bathrooms, a hall for your programme and open riverside dining.": "गेस्ट हाउसमा साझा बाथरुमसहितका @वटा कोठा, कार्यक्रमका लागि हल र नदी किनारमा खुला भोजनस्थल छ।",
+  "We have # rooms with shared bathrooms, a hall for your programme, and indoor and outdoor dining.": "गेस्ट हाउसमा साझा बाथरुमसहितका @वटा कोठा, कार्यक्रमका लागि हल तथा भित्री र बाहिरी भोजनस्थल छन्।",
 
   // Food
   "Food and drinks menu | Mansarovar Guest House, Chhedagad": "खाना र पेय पदार्थको मेनु | मानसरोवर गेस्ट हाउस, छेडागाड",
-  "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served in an open riverside dining space in Chhedagad, Jajarkot.": "छेडागाड, जाजरकोटस्थित मानसरोवर गेस्ट हाउसमा खाना सेट, रोटी–तरकारी, मोमो, चाउमिन, खाजा, चिया, कफी र चिसो पेय पदार्थ पाइन्छन्।",
+  "Khana sets, roti tarkari, momo, chowmein, snacks and drinks, served indoors or outside with a river view in Chhedagad, Jajarkot.": "छेडागाड, जाजरकोटस्थित मानसरोवर गेस्ट हाउसमा खाना सेट, रोटी–तरकारी, मोमो, चाउमिन, खाजा, चिया, कफी र चिसो पेय पदार्थ पाइन्छन्।",
   "Food and drinks": "खाना र पेय पदार्थ",
 
   // Things to do
@@ -301,7 +301,7 @@ const TEXT = {
   "While you fill in the booking form, your browser keeps a temporary copy so you do not lose it if the connection drops. It is removed when the request is sent or you close the tab. If you choose dark or light mode, your browser remembers it. This website has no advertising or tracking cookies.": "बुकिङ फारम भर्दा इन्टरनेट जडान टुटे पनि विवरण नहराओस् भनेर ब्राउजरले त्यसको अस्थायी प्रति राख्छ। अनुरोध पठाएपछि वा ट्याब बन्द गरेपछि त्यो प्रति हट्छ। तपाईंले छान्नुभएको डार्क वा लाइट मोड पनि ब्राउजरले सम्झिराख्छ। यो वेबसाइटले विज्ञापन वा गतिविधि पछ्याउने कुकी प्रयोग गर्दैन।",
   "How long we keep it": "कति समयसम्म राखिन्छ",
   "We keep booking records for as long as we need them to run the guest house and meet our tax and legal duties. We delete messages when they are no longer needed.": "बुकिङका अभिलेख गेस्ट हाउस सञ्चालन गर्न तथा कर र कानुनी दायित्व पूरा गर्न आवश्यक रहेसम्म राखिन्छन्। सन्देशहरू आवश्यक नरहेपछि मेटाइन्छन्।",
-  "Seeing or removing your details": "आफ्नो विवरण हेर्ने वा हटाउने",
+  "Seeing or removing your details": "आफ्नो विवरण हेर्न वा हटाउन",
   "Call or message us on # to see, correct or delete your information, or to stop our emails.": "आफ्नो विवरण हेर्न, सच्याउन वा मेटाउन, अथवा इमेल सूचना बन्द गर्न # मा फोन वा सन्देश गर्नुहोस्।",
 
   // Terms
@@ -338,7 +338,7 @@ const TEXT = {
   "© # Mansarovar Guest House": "© # मानसरोवर गेस्ट हाउस",
 
   // For search engines
-  "Riverside dining": "नदी किनारको भोजनस्थल",
+  "Indoor and outdoor dining": "भित्री र बाहिरी भोजनस्थल",
   "Seminar hall": "सेमिनार हल",
   "Shop": "परिसरमै पसल",
 };
@@ -379,7 +379,7 @@ export function toNepali(site, page, all, english, missing = new Set()) {
     .replace(`<link rel="canonical" href="${site.url}`, `<link rel="canonical" href="${site.url}/ne`)
     .replace(`<meta property="og:url" content="${site.url}`, `<meta property="og:url" content="${site.url}/ne`)
     .replace(/<link rel="preload" href="[^"]+eczar-latin\.woff2"(.*?)>/, (_, rest) =>
-      ["eczar-nepali", "mukta-nepali-400", "mukta-nepali-600"].map((font) => `<link rel="preload" href="/assets/fonts/${font}.woff2"${rest}>`).join("\n"))
+      ["eczar-nepali", "mukta-nepali-400", "mukta-nepali-600"].map((font) => `<link rel="preload" href="/assets/fonts/${font}.woff2?v=2"${rest}>`).join("\n"))
     .replace(/<script type="application\/ld\+json">(.*?)<\/script>/g, (_, json) =>
       `<script type="application/ld+json">${JSON.stringify(sayData(JSON.parse(json))).replace(/</g, "\\u003c")}</script>`)
     .replace(/\?text=[^"]+/g, `?text=${encodeURIComponent(GREETING)}`)
