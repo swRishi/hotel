@@ -1,6 +1,5 @@
 // The text and structure of every public page.
 // Facts (phones, rooms, menu, facilities) come from content.js.
-import { itemKey, ROOM_KEY } from "../lib/prices.js";
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ENTITIES[c]);
@@ -15,7 +14,7 @@ export function links(site) {
 }
 
 const PHOTO = {
-  hotel: { widths: [480, 800, 1200, 1672], w: 1672, h: 941, alt: "Mansarovar Guest House, a two-storey yellow building with red timber posts, a balcony and its Nepali signboard, with forested hills behind" },
+  guesthouse: { widths: [480, 800, 1200], w: 1200, h: 748, alt: "The timber balcony and Nepali signboard of Mansarovar Guest House, with yellow walls and forested hills behind" },
   village: { widths: [480, 800, 1200, 1600, 2126], w: 2126, h: 976, alt: "The village seen from the hillside above, with houses among green terraced fields beside a river" },
 };
 
@@ -29,8 +28,12 @@ export function photo(name, sizes, { priority = false, className = "" } = {}) {
 </picture>`;
 }
 
-const price = (site, key, value) =>
-  `<span class="price" data-price="${key}">${value == null ? "Ask us" : `${esc(site.currency)} ${value}`}</span>`;
+const price = (site, value) =>
+  `<span class="price">${value == null ? "Ask us" : `${esc(site.currency)} ${value}`}</span>`;
+
+// main.js builds the same row in the browser when staff have changed the menu
+const menuRow = (site, item) =>
+  `<li><span class="dish">${esc(item.name)}${item.note ? ` <small>${esc(item.note)}</small>` : ""}</span>${price(site, item.price)}</li>`;
 
 const list = (items, className) =>
   `<ul class="${className}">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
@@ -62,12 +65,7 @@ const menuBlocks = (site) =>
     .map(
       (group) => `<section class="menu-group">
   <h2>${esc(group.category)}</h2>
-  <ul class="menu">${group.items
-    .map(
-      (item) =>
-        `<li><span class="dish">${esc(item.name)}${item.note ? ` <small>${esc(item.note)}</small>` : ""}</span>${price(site, itemKey(group.category, item.name), item.price)}</li>`,
-    )
-    .join("")}</ul>
+  <ul class="menu">${group.items.map((item) => menuRow(site, item)).join("")}</ul>
 </section>`,
     )
     .join("");
@@ -110,7 +108,7 @@ export function pages(site) {
       <a class="btn btn-line-light" ${wa}>WhatsApp us</a>
     </div>
   </div>
-  ${photo("hotel", "(min-width: 900px) 64vw, 100vw", { priority: true, className: "hero-photo" })}
+  ${photo("guesthouse", "(min-width: 900px) 64vw, 100vw", { priority: true, className: "hero-photo" })}
 </section>
 <div class="rail" aria-hidden="true"></div>
 
@@ -131,7 +129,7 @@ export function pages(site) {
     </div>
     <div>
       ${list(site.rooms.highlights, "ticks")}
-      <p class="rate">One room, per night ${price(site, ROOM_KEY, site.rooms.price)}</p>
+      <p class="rate">One room, per night <span data-room-price>${price(site, site.rooms.price)}</span></p>
       <p><a class="more" href="/rooms/">See room details</a></p>
     </div>
   </div>
@@ -144,7 +142,7 @@ export function pages(site) {
       <p>Eat in our open dining space with a view of the river. If you are leaving early, ask us to pack your breakfast.</p>
       <p><a class="more" href="/dining/">See the full menu</a></p>
     </div>
-    <ul class="menu">${[site.menu[1].items[0], site.menu[1].items[2]].map((i) => `<li><span class="dish">${esc(i.name)}</span>${price(site, itemKey(site.menu[1].category, i.name), i.price)}</li>`).join("")}${[site.menu[2].items[0]].map((i) => `<li><span class="dish">${esc(i.name)}</span>${price(site, itemKey(site.menu[2].category, i.name), i.price)}</li>`).join("")}${[site.menu[3].items[1]].map((i) => `<li><span class="dish">${esc(i.name)}</span>${price(site, itemKey(site.menu[3].category, i.name), i.price)}</li>`).join("")}</ul>
+  <ul class="menu" id="homeMenu">${site.menu[1].items.slice(0, 4).map((i) => menuRow(site, i)).join("")}</ul>
   </div>
 </section>
 
@@ -175,7 +173,7 @@ ${bookingBand(site)}`,
       description: "Mansarovar Guest House is a small riverside guest house in Managhat, Chhedagad-12, Jajarkot, Karnali Province, Nepal.",
       heading: "About us",
       body: `${pageHead("About us", "A small guest house by the river in Managhat, in the centre of Chhedagad municipality.")}
-<div class="wrap">${photo("hotel", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
+<div class="wrap">${photo("guesthouse", "(min-width: 1200px) 1120px, 94vw", { priority: true, className: "wide-photo" })}</div>
 <section class="section wrap split">
   <h2>Who stays with us</h2>
   <div class="prose">
@@ -199,7 +197,7 @@ ${bookingBand(site)}`,
   </div>
   <div class="room-rate">
     <p>One room, per night</p>
-    <p class="big">${price(site, ROOM_KEY, site.rooms.price)}</p>
+    <p class="big"><span data-room-price>${price(site, site.rooms.price)}</span></p>
     <p>We confirm the price with you before you accept the booking.</p>
     <a class="btn btn-main" href="/booking/">Request a room</a>
   </div>
@@ -233,7 +231,7 @@ ${bookingBand(site)}`,
       description: "Dal bhat, local chicken, river fish, momo and more, served in an open riverside dining space in Chhedagad, Jajarkot.",
       heading: "Dining and menu",
       body: `${pageHead("Dining and menu", "Nepali food cooked fresh, served in an open dining space with a view of the river.")}
-<div class="wrap menus after-head">${menuBlocks(site)}</div>
+<div class="wrap menus after-head" id="fullMenu">${menuBlocks(site)}</div>
 <section class="section wrap"><p class="note">Dishes and prices can change with the season. Call <a href="${tel}">${site.phones[0]}</a> to check today's menu or to order fish in advance.</p></section>
 ${bookingBand(site)}`,
     },
@@ -318,7 +316,9 @@ ${bookingBand(site)}`,
   <dl class="ledger">
     <div><dt>Phone</dt><dd>${phoneLinks(site)}</dd></div>
     <div><dt>WhatsApp</dt><dd><a ${wa}>${site.whatsapp}</a></dd></div>
-    <div><dt>Facebook</dt><dd><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Mansarovar Guest House on Facebook</a></dd></div>
+    <div><dt>Facebook</dt><dd><a href="${esc(site.facebook)}" target="_blank" rel="noopener">MansarovarGuestHouseNepal</a></dd></div>
+    <div><dt>Instagram</dt><dd><a href="${esc(site.instagram)}" target="_blank" rel="noopener">MansarovarGuestHouse</a></dd></div>
+    <div><dt>Email</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
     <div><dt>Address</dt><dd>${esc(site.address)}</dd></div>
     <div><dt>Directions</dt><dd><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>. If you are not sure of the way, call us and we will guide you.</dd></div>
   </dl>

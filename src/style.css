@@ -81,7 +81,7 @@ small { font-size: .95rem; color: var(--soft); font-weight: 400; }
 .hero-text p:not(.nepali) { margin-top: 1.1rem; font-size: 1.2rem; max-width: 30em; }
 .nepali { font: 600 1.5rem/1.3 var(--serif); color: var(--brass); margin-bottom: .5rem; }
 .hero-photo { order: -1; }
-.hero-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 62% 50%; }
+.hero-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 70% 50%; }
 
 /* The balcony railing of the guest house, used as a divider */
 .rail { height: 26px; border-block: 4px solid var(--timber); background: repeating-linear-gradient(90deg, var(--timber) 0 4px, transparent 4px 18px) var(--cream); }
@@ -102,7 +102,7 @@ small { font-size: .95rem; color: var(--soft); font-weight: 400; }
 .ledger > div { display: grid; gap: .2rem 2rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
 .ledger > div:last-child { border-bottom: 1px solid var(--line); }
 .ledger dt { font: 600 1.25rem/1.3 var(--serif); color: var(--forest); }
-.ledger dd { max-width: 38em; }
+.ledger dd { max-width: 38em; overflow-wrap: anywhere; }
 .ledger + p, h2 + .ledger { margin-top: 1.75rem; }
 
 .village { background: var(--forest); color: #fff; }
@@ -196,7 +196,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--terracotta)
   .hero-text { align-self: center; padding: 3rem 2.5rem 3rem max(1.25rem, calc((100vw - 1120px) / 2)); }
   .hero h1 { font-size: clamp(2.4rem, 3.4vw, 3.5rem); }
   .hero-photo { order: 0; position: relative; }
-  .hero-photo img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: 55% 50%; }
+  .hero-photo img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-position: 75% 50%; }
   .band-in { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
   .band .actions { margin-top: 0; }
   .room { grid-template-columns: 7fr 5fr; gap: 5rem; }
