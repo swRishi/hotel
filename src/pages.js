@@ -103,7 +103,7 @@ export function pages(site) {
   <div class="hero-text">
     <p class="nepali" lang="ne">${esc(site.nameNepali)}</p>
     <h1>A peaceful riverside stay in Chhedagad</h1>
-    <p>Wake up to green hills, eat fresh Nepali food and rest beside the river. At Mansarovar, you are welcomed like family.</p>
+    <p>Relax, refresh and feel at home, beside the river and surrounded by green hills.</p>
     <div class="actions">
       <a class="btn btn-light" href="/booking/">Book your stay</a>
       <a class="btn btn-line-light" ${wa}>WhatsApp us</a>
@@ -114,10 +114,10 @@ export function pages(site) {
 <div class="rail" aria-hidden="true"></div>
 
 <section class="section wrap split">
-  <h2>Your peaceful home by the river</h2>
+  <h2>Welcome to Mansarovar Guest House</h2>
   <div class="prose">
-    <p>Mansarovar is a beautiful, peaceful guest house in Managhat, Chhedagad-12, with the river beside you and green hills all around. Come with family, come for work at the municipality, or come simply to slow down for a few days by the water.</p>
-    <p>A clean room, a hot meal and a warm Namaste are waiting for you.</p>
+    <p>Mansarovar is a beautiful and peaceful retreat in Managhat, Chhedagad-12, Jajarkot. Surrounded by green hills and set beside the river, we offer comfortable rooms, delicious meals and warm Nepali hospitality.</p>
+    <p>Whether you are visiting with family, coming for work or simply here to relax, you will always feel at home.</p>
     <p><a class="more" href="/about/">Our story and welcome</a></p>
   </div>
 </section>
@@ -258,7 +258,7 @@ ${bookingBand(site)}`,
     <fieldset><legend>Your stay</legend><div class="fields">
       ${field("Check-in", '<input name="checkIn" type="date" required>')}
       ${field("Check-out", '<input name="checkOut" type="date" required>')}
-      ${field("Guests", '<input name="guests" type="number" inputmode="numeric" min="1" max="30" value="2" required>')}
+      <div class="field"><label for="guests">Guests</label><span class="stepper"><button type="button" data-step="-1" aria-label="One guest fewer">&minus;</button><input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="30" value="2" required><button type="button" data-step="1" aria-label="One more guest">+</button></span></div>
       ${field("Rooms", `<select name="rooms" required>${Array.from({ length: site.rooms.count }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select>`)}
       ${field("Reason for your visit", `<select name="purpose">${site.purposes.map((p) => `<option>${esc(p)}</option>`).join("")}</select>`, { full: true })}
     </div></fieldset>
@@ -271,24 +271,27 @@ ${bookingBand(site)}`,
     ${hidden}
     <p class="errors" id="bookingError" role="alert" tabindex="-1" hidden></p>
     <button class="btn btn-main" type="submit">Send booking request</button>
-    <p class="fine">By sending this you agree to our <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.</p>
+    <p class="fine">No payment now. By sending this you agree to our <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.</p>
     <noscript><p class="errors">The form needs JavaScript. Please call ${site.phones[0]} to book.</p></noscript>
   </form>
-  <section id="bookingDone" class="done" tabindex="-1" hidden>
-    <h2>Thank you! We have your request</h2>
-    <p id="doneText"></p>
-    <p class="ref"><span>Booking reference</span><strong id="doneRef"></strong></p>
-    <p>Keep this reference. Your stay is not confirmed until we call you.</p>
-    <div class="actions"><a class="btn btn-main" id="doneWhatsapp" target="_blank" rel="noopener" href="${whatsapp}">Send it to us on WhatsApp</a>
-    <a class="btn btn-line" href="/booking/status/">Check your booking</a></div>
-  </section>
   <aside class="book-side">
-    <h2>Prefer to talk?</h2>
-    <p>Call ${phoneLinks(site)}, or <a ${wa}>send a WhatsApp message</a>.</p>
-    <h2>Already sent a request?</h2>
-    <p><a href="/booking/status/">Check your booking</a> with your reference and phone number.</p>
+    <div class="summary">
+      ${photo("hotel-current", "(min-width: 900px) 340px, 92vw")}
+      <div class="summary-in"><h2>Booking summary</h2><dl id="summary"></dl></div>
+    </div>
+    <h2>What happens next</h2>
+    <ol class="next"><li>You send the request.</li><li>We check that a room is free and call you.</li><li>Your stay is confirmed. Come and relax!</li></ol>
+    <p>Prefer to talk? Call ${phoneLinks(site)}, or <a ${wa}>send a WhatsApp message</a>.</p>
+    <p>Already sent a request? <a href="/booking/status/">Check your booking</a>.</p>
   </aside>
-</div>`,
+</div>
+<section id="bookingDone" class="wrap done" tabindex="-1" hidden>
+  <div id="slip"></div>
+  <p class="done-tip"><strong>One last tap:</strong> send your booking to us on WhatsApp, and we can answer you faster.</p>
+  <div class="actions"><a class="btn btn-main" id="doneWhatsapp" target="_blank" rel="noopener" href="${whatsapp}">Send on WhatsApp</a>
+  <button class="btn btn-line" type="button" data-print>Save or print</button>
+  <a class="btn btn-line" href="/booking/status/">Check your booking</a></div>
+</section>`,
     },
     {
       path: "/booking/status/",
@@ -303,8 +306,10 @@ ${bookingBand(site)}`,
   ${field("Phone number", '<input name="phone" type="tel" required maxlength="20" autocomplete="tel">')}
   </div>
   <button class="btn btn-main" type="submit">Check booking</button>
-  <p class="result" id="statusResult" role="status"></p>
-</form></div>`,
+  <p class="result" role="status"></p>
+</form>
+<div id="slip" class="slip-space" aria-live="polite"></div>
+<div class="actions" id="slipActions" hidden><button class="btn btn-line" type="button" data-print>Save or print</button> <a class="btn btn-line" ${wa}>WhatsApp us</a></div></div>`,
     },
     {
       path: "/contact/",
@@ -363,6 +368,8 @@ ${bookingBand(site)}`,
 <p>We use it to answer you, arrange your stay and keep a record of bookings. If you subscribe, we use your email to send news and offers. We do not sell your information.</p>
 <h2>Where it is kept</h2>
 <p>Records are stored in a password-protected online database that only guest house staff and the people who maintain this website can open. Companies that host the website, the database and our email alerts process the information for us.</p>
+<h2>The chat helper</h2>
+<p>Questions you type in the chat window may be answered by Google Gemini, an AI service. We remove phone numbers and email addresses first, and we do not save the chat. Google may keep and review the messages to improve its products, so please do not type private details. If you are in Europe, your messages are not sent to Google.</p>
 <h2>On your device</h2>
 <p>While you fill in the booking form, your browser keeps a temporary copy so you do not lose it if the connection drops. It is removed when the request is sent or you close the tab. This website has no advertising or tracking cookies.</p>
 <h2>Seeing or removing your details</h2>
