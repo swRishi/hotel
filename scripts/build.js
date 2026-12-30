@@ -31,7 +31,7 @@ function structuredData(site, page) {
       name: site.name,
       alternateName: site.nameNepali,
       url: `${site.url}/`,
-      image: `${site.url}/assets/img/hotel-1200.jpg`,
+      image: `${site.url}/assets/img/guesthouse-1200.jpg`,
       telephone: site.phones.map((p) => `+977${p}`),
       address: {
         "@type": "PostalAddress",
@@ -41,7 +41,8 @@ function structuredData(site, page) {
         addressCountry: "NP",
       },
       hasMap: site.mapsUrl,
-      sameAs: [site.facebook],
+      email: site.email,
+      sameAs: [site.facebook, site.instagram],
       numberOfRooms: site.rooms.count,
       amenityFeature: ["Wi-Fi", "CCTV security", "Riverside dining", "Seminar hall", "Shop"].map((name) => ({
         "@type": "LocationFeatureSpecification", name, value: true,
@@ -88,7 +89,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${site.url}/assets/img/share.jpg">
+<meta property="og:image" content="${site.url}/assets/img/share-guesthouse.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -116,7 +117,7 @@ ${page.body}
   <div class="wrap foot-in">
     <div><p class="brand">Mansarovar <span>Guest House</span></p><p>${esc(site.address)}</p></div>
     <div><h2>Talk to us</h2><p>${site.phones.map((p) => `<a href="tel:+977${p}">${p}</a>`).join("<br>")}</p>
-      <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
+      <p><a href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="${esc(site.facebook)}" target="_blank" rel="noopener">Facebook</a><br><a href="${esc(site.instagram)}" target="_blank" rel="noopener">Instagram</a><br><a href="mailto:${esc(site.email)}">Email</a><br><a href="${esc(site.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a></p></div>
     <nav aria-label="Footer"><h2>Explore</h2>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
     <nav aria-label="Booking and policies"><h2>Your stay</h2><a href="/booking/">Book your stay</a><a href="/booking/status/">Check your booking</a><a href="/faq/">Questions</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
   </div>
