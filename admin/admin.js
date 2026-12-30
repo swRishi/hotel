@@ -100,26 +100,66 @@ const views = {
     $("#list").replaceChildren(...(items.length ? items.map((s) => el("article", { className: "card card-top" },
       el("p", { textContent: s.email }), removeButton(`subscribers/${s._id}`))) : [el("p", { textContent: "No subscribers yet." })]));
   },
-  async prices() {
-    const { notice, items } = await api("settings");
+  async menu() {
+    const { notice, roomPrice, menu } = await api("settings");
+    const priceInput = (value, label) =>
+      el("input", { type: "number", min: 0, max: 1000000, step: "any", placeholder: "Ask us", value: value ?? "", ariaLabel: label });
+    const priceOf = (input) => (input.value === "" ? null : Number(input.value));
     const noticeBox = el("textarea", { rows: 2, maxLength: 240, value: notice });
-    const inputs = items.map((item) => [item, el("input", { type: "number", min: 0, max: 1000000, step: "any", placeholder: "Ask us", value: item.price ?? "" })]);
-    const form = el("form", { className: "card prices" },
-      el("label", { className: "notice" }, "Notice at the top of the website (leave empty for none)", noticeBox),
-      el("p", { className: "muted", textContent: "Prices are in rupees. An empty box shows \"Ask us\" on the website." }));
-    let group = "";
-    for (const [item, input] of inputs) {
-      if (item.group !== group) form.append(el("h2", { textContent: (group = item.group) }));
-      form.append(el("label", {}, item.label, input));
+    const room = priceInput(roomPrice, "Room price");
+    const sections = el("div");
+
+    function addDish(list, item = { name: "", note: "", price: null }) {
+      const row = el("div", { className: "dish" },
+        el("input", { className: "name", maxLength: 80, placeholder: "Dish name", ariaLabel: "Dish name", required: true, value: item.name }),
+        el("input", { className: "note", maxLength: 80, placeholder: "Note (optional)", ariaLabel: "Note", value: item.note }),
+        priceInput(item.price, "Price"),
+        el("button", { type: "button", className: "danger", textContent: "Remove", ariaLabel: `Remove ${item.name || "dish"}`, onclick: () => row.remove() }));
+      list.append(row);
+      return row;
     }
-    form.append(el("button", { className: "primary", type: "submit", textContent: "Save changes" }));
+    function addSection(section = { category: "", items: [undefined] }) {
+      const list = el("div");
+      const box = el("section", { className: "menu-section" },
+        el("div", { className: "row" },
+          el("input", { className: "category", maxLength: 60, placeholder: "Section name", ariaLabel: "Section name", required: true, value: section.category }),
+          el("button", { type: "button", className: "danger", textContent: "Remove section", onclick: () => {
+            if (confirm("Remove this section and its dishes?")) box.remove();
+          } })),
+        list,
+        el("button", { type: "button", textContent: "Add dish", onclick: () => addDish(list).querySelector("input").focus() }));
+      section.items.forEach((item) => addDish(list, item));
+      sections.append(box);
+      return box;
+    }
+    menu.forEach(addSection);
+
+    const form = el("form", { className: "card menu-form" },
+      el("label", {}, "Notice at the top of the website (leave empty for none)", noticeBox),
+      el("label", {}, "One room, per night (Rs.)", room),
+      el("p", { className: "muted", textContent: "An empty price shows \"Ask us\" on the website. Nothing changes until you press Save." }),
+      sections,
+      el("div", { className: "row" },
+        el("button", { type: "button", textContent: "Add section", onclick: () => addSection().querySelector("input").focus() }),
+        el("button", { className: "primary", type: "submit", textContent: "Save changes" })));
     form.onsubmit = (e) => {
       e.preventDefault();
       run(async () => {
-        await api("settings", "PUT", { notice: noticeBox.value, prices: inputs.map(([item, input]) => ({ key: item.key, price: input.value === "" ? null : Number(input.value) })) });
+        await api("settings", "PUT", {
+          notice: noticeBox.value,
+          roomPrice: priceOf(room),
+          menu: [...sections.children].map((box) => ({
+            category: box.querySelector(".category").value,
+            items: [...box.querySelectorAll(".dish")].map((row) => ({
+              name: row.querySelector(".name").value,
+              note: row.querySelector(".note").value,
+              price: priceOf(row.querySelector("[type=number]")),
+            })),
+          })),
+        });
         flash("Saved. The website shows the change within a minute.");
-        scrollTo(0, 0);
       });
+      scrollTo(0, 0);
     };
     $("#list").replaceChildren(form);
   },

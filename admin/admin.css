@@ -30,7 +30,13 @@ nav b { background: #a5432a; color: #fff; border-radius: 99px; padding: 0 .5rem;
 .pill { padding: .1rem .7rem; border-radius: 99px; font-weight: 600; font-size: .95rem; }
 .pending { background: #f7e3a8; color: #5a4300; } .confirmed { background: #cfe8d6; color: #17472a; }
 .cancelled { background: #f6d5cf; color: #7d0f0f; } .completed { background: #dfe3e0; color: #333; }
-.prices label { grid-template-columns: 1fr 8rem; align-items: center; font-weight: 400; padding: .35rem 0; border-bottom: 1px solid #eee7d3; }
-.prices h2 { font-size: 1.15rem; margin: 1.5rem 0 .25rem; }
-.prices .notice { display: grid; grid-template-columns: 1fr; font-weight: 600; border: 0; }
-.prices .primary { margin-top: 1.25rem; }
+.menu-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.menu-form input, .menu-form textarea { width: 100%; min-width: 0; }
+.menu-section { border-top: 2px solid #d9cfb4; padding: 1rem 0; }
+.menu-section .category { flex: 1 1 12rem; width: auto; font-weight: 700; font-size: 1.1rem; }
+.dish { display: grid; grid-template-columns: 2fr 1.4fr 7rem auto; gap: .5rem; margin: .6rem 0; }
+@media (max-width: 640px) {
+  .dish { grid-template-columns: 1fr 7rem; padding-bottom: .7rem; border-bottom: 1px solid #eee7d3; }
+  .dish .name { grid-column: 1 / -1; }
+  .dish .danger { grid-column: 1 / -1; justify-self: start; }
+}
