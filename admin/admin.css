@@ -61,6 +61,7 @@ nav b { background: var(--terracotta); color: #fff; border-radius: 99px; padding
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.4rem; margin-bottom: 1rem; }
 .card h2 { font-size: 1.35rem; }
+.card h2, .card dd, .stay-line strong { min-width: 0; overflow-wrap: anywhere; }
 .card p { margin: .5rem 0; overflow-wrap: anywhere; white-space: pre-line; }
 .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 1rem; }
 .stay { display: grid; grid-template-columns: 1.3fr 1.3fr .8fr .8fr .8fr; gap: .5rem 1rem; margin: .9rem 0; padding: .9rem 1.1rem; background: var(--paper); border-radius: 6px; }
