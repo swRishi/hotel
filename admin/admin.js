@@ -59,7 +59,13 @@ const removeButton = (path) =>
   } });
 
 async function setStatus(b, status) {
-  await api(`bookings/${b._id}`, "PATCH", { status });
+  try {
+    await api(`bookings/${b._id}`, "PATCH", { status });
+  } catch (err) {
+    if (!err?.overbook) throw err;
+    if (!confirm(`${err.message}\n\nConfirm it anyway?`)) return refresh();
+    await api(`bookings/${b._id}`, "PATCH", { status, overbook: true });
+  }
   await refresh();
   flash(status === "confirmed"
     ? `${b.reference} is confirmed. Now tell ${b.name}: use the WhatsApp button or call.`
@@ -83,6 +89,7 @@ function bookingCard(b) {
   return el("article", { className: "card" },
     el("div", { className: "card-top" }, el("h2", { textContent: b.name }), el("span", { className: `pill ${b.status}`, textContent: STATUSES[b.status] })),
     el("dl", { className: "stay" }, fact("Check-in", day(b.checkIn)), fact("Check-out", day(b.checkOut)), fact("Nights", nights(b)), fact("Guests", b.guests), fact("Rooms", b.rooms)),
+    b.status === "pending" && b.roomsFree != null && el("p", { className: b.roomsFree < b.rooms ? "full" : "free", textContent: b.roomsFree < b.rooms ? `Not enough rooms: only ${Math.max(0, b.roomsFree)} free on these dates` : `${b.roomsFree} room(s) free on these dates` }),
     b.message && el("p", { textContent: `“${b.message}”` }),
     el("p", { className: "muted", textContent: [b.reference, b.purpose, b.email, `Received ${when(b.createdAt)}`].filter(Boolean).join("  |  ") }),
     el("div", { className: "row" },

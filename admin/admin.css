@@ -59,6 +59,8 @@ nav b { background: var(--terracotta); color: #fff; border-radius: 99px; padding
 .stay { display: grid; grid-template-columns: 1.3fr 1.3fr .8fr .8fr .8fr; gap: .5rem 1rem; margin: .9rem 0; padding: .9rem 1.1rem; background: #f8f5ea; border-radius: 6px; }
 .stay dt { color: var(--soft); font-size: .95rem; }
 .stay dd { margin: 0; font-weight: 600; }
+.free { color: #1c5a35; font-weight: 600; }
+.full { color: #a11212; font-weight: 600; }
 .muted { color: var(--soft); font-size: 1rem; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .9rem; }
 .row .danger { margin-left: auto; }
