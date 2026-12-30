@@ -18,7 +18,7 @@ export const SITE = {
   instagram: "https://www.instagram.com/mansarovarguesthouse/",
   proprietor: "Prem Khatri",
   // Shown on the Business details page once filled in, for example "123456789"
-  pan: null,
+  pan: "609104444",
   registration: null,
   address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
