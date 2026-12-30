@@ -97,6 +97,23 @@ test("admin can log in, manage bookings and download CSV", async () => {
   assert.ok(csv.data.includes(`"'=SUM(1)"`), "formulas are made safe");
 });
 
+test("staff are warned before confirming more rooms than exist", async () => {
+  const make = async (rooms, from, to) => {
+    const { data } = await call("POST", "/api/bookings", { ...good(), rooms, checkIn: day(from), checkOut: day(to) });
+    const list = (await admin("GET", "/api/admin/bookings")).data;
+    return list.find((b) => b.reference === data.reference);
+  };
+  const confirm = (b, extra = {}) => admin("PATCH", `/api/admin/bookings/${b._id}`, { status: "confirmed", ...extra });
+  assert.equal((await confirm(await make(4, 40, 43))).status, 200);
+  const tooMany = await make(2, 42, 45);
+  assert.equal(tooMany.roomsFree, 1);
+  const refused = await confirm(tooMany);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.data.overbook, true);
+  assert.equal((await confirm(await make(5, 43, 44))).status, 200, "the check-out day is free again");
+  assert.equal((await confirm(tooMany, { overbook: true })).status, 200);
+});
+
 test("menu and prices saved by staff show on the website", async () => {
   const before = (await call("GET", "/api/site")).data;
   assert.equal(before.menu[0].items[0].name, "Veg Khana Set");
