@@ -1,10 +1,12 @@
 // Mansarovar Guest House: staff panel
 const $ = (selector) => document.querySelector(selector);
 const STATUSES = { pending: "New request", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled" };
-const TITLES = { bookings: "Bookings", messages: "Messages", reviews: "Guest reviews", menu: "Menu and prices", subscribers: "Subscribers", security: "Security" };
+const TITLES = { bookings: "Bookings", calendar: "Room calendar", messages: "Messages", reviews: "Guest reviews", menu: "Menu and prices", subscribers: "Subscribers", security: "Security" };
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
 let tab = "bookings";
 let bookings = [];
+let month = "";
+let openDay = "";
 
 // Builds elements from text, never raw HTML, so guest input cannot inject code
 function el(tag, props = {}, ...children) {
@@ -112,14 +114,55 @@ const views = {
     bookings = await api(`bookings${status ? `?status=${status}` : ""}`);
     drawBookings();
   },
+  async calendar() {
+    const { rooms, today, days } = await api(`calendar?month=${month || new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" }).slice(0, 7)}`);
+    month = days[0].day.slice(0, 7);
+    if (!days.some((d) => d.day === openDay)) openDay = days.some((d) => d.day === today) ? today : days[0].day;
+    const move = (by, label, text) => el("button", { type: "button", ariaLabel: label, textContent: text, onclick: () => {
+      month = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1 + by, 1)).toISOString().slice(0, 7);
+      refresh();
+    } });
+    const title = new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+    const detail = el("section", { className: "card" });
+    const show = (d) => {
+      openDay = d.day;
+      grid.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.day === d.day)));
+      detail.replaceChildren(
+        el("h2", { textContent: day(d.day) }),
+        el("p", { className: d.free > 0 ? "free" : "full", textContent: `Night of ${day(d.day)}: ${d.free < 0 ? `${-d.free} room(s) too many are confirmed` : d.free ? `${d.free} of ${rooms} rooms free` : "all rooms taken"}` }),
+        ...(d.stays.length ? d.stays.map((s) => el("div", { className: "stay-line" },
+          el("span", { className: `pill ${s.status}`, textContent: STATUSES[s.status] }),
+          el("strong", { textContent: s.name }),
+          el("span", { textContent: `${s.rooms} room(s), ${s.guests} guest(s), ${day(s.checkIn)} to ${day(s.checkOut)}` }),
+          el("a", { href: `tel:${fullPhone(s.phone)}`, textContent: s.phone }))) : [el("p", { className: "muted", textContent: "Nobody is booked for this night." })]));
+    };
+    const grid = el("div", { className: "month" },
+      ...["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => el("span", { className: "week", textContent: name })),
+      ...Array.from({ length: new Date(`${month}-01T00:00:00Z`).getUTCDay() }, () => el("span")),
+      ...days.map((d) => {
+        const waiting = d.stays.some((s) => s.status === "pending");
+        const b = el("button", { type: "button", onclick: () => show(d), className: `${d.free <= 0 ? "none" : d.free < rooms ? "some" : ""}${d.day === today ? " today" : ""}${d.day < today ? " past" : ""}` },
+        el("b", { textContent: Number(d.day.slice(8)) }), el("span", { textContent: d.free <= 0 ? "Full" : `${d.free} free` }), waiting && el("i", { textContent: "new" }));
+        b.dataset.day = d.day;
+        return b;
+      }));
+    $("#list").replaceChildren(
+      el("div", { className: "month-top" }, move(-1, "Month before", "\u2039"), el("h2", { textContent: title }), move(1, "Next month", "\u203a")),
+      grid,
+      el("p", { className: "muted", textContent: "Only confirmed bookings take a room. “New” means a request is waiting for your answer. Tap a day to see the guests." }),
+      detail);
+    show(days.find((d) => d.day === openDay));
+  },
   async messages() {
     const items = await api("messages");
     $("#list").replaceChildren(...(items.length ? items.map((m) => el("article", { className: "card" },
       el("div", { className: "card-top" }, el("h2", { textContent: m.subject }), !m.read && el("span", { className: "pill pending", textContent: "new" })),
       el("p", { textContent: m.message }),
-      el("p", { className: "muted", textContent: `${m.name}. ${m.email}${m.phone ? `. ${m.phone}` : ""}. ${when(m.createdAt)}` }),
+      el("p", { className: "muted", textContent: `${[m.name, m.email, m.phone, when(m.createdAt)].filter(Boolean).join("  |  ")}` }),
       el("div", { className: "row" },
-        el("a", { className: "button", href: `mailto:${m.email}`, textContent: "Reply by email" }),
+        m.email && el("a", { className: "button", href: `mailto:${m.email}`, textContent: "Reply by email" }),
+        m.phone && el("a", { className: "button", href: `tel:${fullPhone(m.phone)}`, textContent: `Call ${m.phone}` }),
+        m.phone && el("a", { className: "button", target: "_blank", rel: "noopener", href: `https://wa.me/${fullPhone(m.phone).slice(1)}?text=${encodeURIComponent(`Namaste ${m.name}, this is Mansarovar Guest House about your message (${m.subject}).`)}`, textContent: "WhatsApp" }),
         el("button", { type: "button", textContent: m.read ? "Mark as new" : "Mark as read", onclick: () => run(async () => { await api(`messages/${m._id}`, "PATCH", { read: !m.read }); await refresh(); }) }),
         removeButton(`messages/${m._id}`)))) : [empty("No messages yet.")]));
   },
