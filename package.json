@@ -1,15 +1,19 @@
 {
   "name": "mansarovar-guest-house",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --env-file=.env --watch server.js"
+    "dev": "node --env-file=.env --watch server.js",
+    "build": "node scripts/build.js",
+    "images": "node scripts/images.js",
+    "test": "node --test tests/api.test.js",
+    "backup": "node --env-file=.env scripts/backup.js"
   },
   "engines": {
-    "node": ">=18.18"
+    "node": ">=20.19"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -20,6 +24,9 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.0"
+    "mongoose": "^9.14.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

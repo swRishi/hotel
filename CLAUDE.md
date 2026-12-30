@@ -1,0 +1,11 @@
+# Notes for AI coding agents
+
+- Read README.md first. Keep the stack: Express, MongoDB, plain HTML/CSS/JS. Avoid new dependencies.
+- Never invent facts about the hotel (prices, reviews, distances, ratings, facilities). Only `content.js` and the owner are sources.
+- Only the photos in `photos/` may be used. No stock or generated photographs.
+- A booking is a request. Never word it as confirmed or show availability.
+- Retried bookings are safe because the record ID comes from the Idempotency-Key header. Keep that.
+- The admin API must stay same-origin: no CORS on `/api/admin`.
+- The security policy blocks inline scripts and inline styles. Keep it that way.
+- Never read, print or commit `.env`. Never test against the live database.
+- Run `npm test` before committing.

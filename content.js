@@ -1,19 +1,26 @@
 // ============================================================
 //  SITE CONTENT: edit this file to change text, phones, rooms,
 //  facilities, and menu prices. Restart the server after changes.
-//  price: a number (for example 150) or null to show "Ask us"
+//  price: a number (for example 150) or null to show "Ask us".
+//  Prices and the notice can also be changed from the admin panel,
+//  and a price saved there wins over the one written here.
 // ============================================================
 
 export const SITE = {
   name: "Mansarovar Guest House",
+  nameNepali: "मानसरोवर गेस्ट हाउस",
+  url: "https://www.mansarovarguesthouse.com.np",
   currency: "Rs.",
   phones: ["9868299553", "9845741399"],
+  whatsapp: "9868299553",
+  facebook: "https://www.facebook.com/share/1EMEiDoMEr/",
   address: "Chhedagad-12, Managhat, Jajarkot, Karnali Province, Nepal",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Mansarovar+Guest+House+Chhedagad+Jajarkot",
 
   rooms: {
     count: 5,
+    price: null, // per room, per night
     highlights: [
       "Shared clean bathroom",
       "Wi-Fi access",

@@ -11,7 +11,11 @@ import crypto from "crypto";
 import path from "path";
 import { fileURLToPath } from "url";
 import { SITE } from "./content.js";
-import { Booking, Message, Subscriber, Admin, BOOKING_STATUSES } from "./models.js";
+import { Booking, Message, Subscriber, Admin, Settings, BOOKING_STATUSES } from "./models.js";
+import { build, DIST } from "./scripts/build.js";
+import { priceKeys, siteWithSettings } from "./lib/prices.js";
+import { notifyBooking, notifyMessage } from "./lib/notify.js";
+import { toCsv } from "./lib/csv.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -43,8 +47,8 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "https://fonts.googleapis.com"],
-        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        styleSrc: ["'self'"],
+        fontSrc: ["'self'"],
         imgSrc: ["'self'", "data:"],
         connectSrc: ["'self'"],
         formAction: ["'self'"],
@@ -60,7 +64,44 @@ app.use(compression());
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.use(mongoSanitize());
-app.use(express.static(path.join(__dirname, "public")));
+
+// Other websites allowed to call the public API, for example a separately
+// hosted frontend. The admin API is never opened to other origins.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+app.use("/api", (req, res, next) => {
+  if (req.path.startsWith("/admin")) return next();
+  res.vary("Origin");
+  const origin = req.get("Origin");
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.set("Access-Control-Allow-Origin", origin);
+    res.set("Access-Control-Allow-Methods", "GET, POST");
+    res.set("Access-Control-Allow-Headers", "Content-Type, X-Requested-With, Idempotency-Key");
+    res.set("Access-Control-Max-Age", "86400");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+// Pages are always checked for updates; images and fonts are kept for 30 days
+const staticOptions = {
+  setHeaders(res, file) {
+    const longLived = file.startsWith(path.join(DIST, "assets"));
+    res.set("Cache-Control", longLived ? "public, max-age=2592000" : "no-cache");
+  },
+};
+app.use(express.static(DIST, staticOptions));
+app.use(
+  "/admin",
+  (req, res, next) => {
+    res.set("X-Robots-Tag", "noindex, nofollow");
+    next();
+  },
+  express.static(path.join(__dirname, "admin"), staticOptions)
+);
 
 // ---------- Rate limits ----------
 const publicLimiter = rateLimit({
@@ -69,6 +110,14 @@ const publicLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many requests. Please try again in a few minutes." },
+});
+
+const statusLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many checks. Please try again in a few minutes." },
 });
 
 const loginLimiter = rateLimit({
@@ -87,6 +136,10 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 
 const clean = (value, max = 200) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
+
+const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
+const REFERENCE_RE = /^MG-[0-9A-F]{6}$/;
+const lastDigits = (phone) => phone.replace(/\D/g, "").slice(-10);
 
 const normPhone = (value) => value.replace(/[\s-]/g, "");
 
@@ -169,11 +222,24 @@ const adminDelete = (Model, label) =>
   });
 
 // ---------- Public routes ----------
-app.get("/api/health", (req, res) => res.json({ ok: true }));
+const dbReady = () => mongoose.connection.readyState === 1;
 
-app.get("/api/site", (req, res) => {
-  res.set("Cache-Control", "public, max-age=300");
-  res.json(SITE);
+app.get("/api/health", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.status(dbReady() ? 200 : 503).json({ ok: dbReady() });
+});
+
+app.get("/api/site", wrap(async (req, res) => {
+  const settings = dbReady() ? await Settings.findById("site").lean() : null;
+  res.set("Cache-Control", settings ? "public, max-age=60" : "no-store");
+  res.json(siteWithSettings(SITE, settings));
+}));
+
+// Everything below needs the database
+app.use("/api", (req, res, next) => {
+  if (dbReady()) return next();
+  res.set("Retry-After", "5");
+  res.status(503).json({ error: "Our reservation system is starting. Please try again in a moment." });
 });
 
 app.post("/api/bookings", publicLimiter, wrap(async (req, res) => {
@@ -183,12 +249,51 @@ app.post("/api/bookings", publicLimiter, wrap(async (req, res) => {
   const { errors, data } = validateBooking(body);
   if (errors.length) return res.status(400).json({ error: errors.join(". ") });
 
-  const reference = makeReference();
-  await Booking.create({ ...data, reference });
-  res.status(201).json({
-    reference,
-    message: `Booking request received. Your reference is ${reference}. We will call you on ${data.phone} to confirm.`,
-  });
+  const key = clean(req.get("Idempotency-Key"), 64);
+  // The same key always gives the same record ID, and MongoDB never stores one
+  // ID twice, so a retried request cannot create a second booking.
+  const _id = KEY_RE.test(key)
+    ? crypto.createHash("sha256").update(key).digest("hex").slice(0, 24)
+    : new mongoose.Types.ObjectId().toString();
+  const reply = (booking, status) =>
+    res.status(status).json({
+      reference: booking.reference,
+      message: `Your booking request has been received. Your reference is ${booking.reference}. Our team will call you on ${booking.phone} to confirm your reservation.`,
+    });
+
+  const { booking, created } = await createBooking({ ...data, _id });
+  reply(booking, created ? 201 : 200);
+  if (created) notifyBooking(booking);
+}));
+
+// Creates the booking. If two identical requests race, both get the same one.
+async function createBooking(data, attempts = 3) {
+  try {
+    const booking = await Booking.create({ ...data, reference: makeReference() });
+    return { booking, created: true };
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    const booking = await Booking.findById(data._id).lean();
+    if (booking) return { booking, created: false };
+    if (attempts <= 1) throw err;
+    return createBooking(data, attempts - 1); // the random reference was taken
+  }
+}
+
+// Guests check their request with the reference AND the phone number they gave
+app.post("/api/bookings/status", statusLimiter, wrap(async (req, res) => {
+  const reference = clean(req.body?.reference, 20).toUpperCase();
+  const phone = lastDigits(clean(req.body?.phone, 20));
+  const booking =
+    REFERENCE_RE.test(reference) && phone.length >= 7
+      ? await Booking.findOne({ reference }).lean()
+      : null;
+  if (!booking || lastDigits(booking.phone) !== phone) {
+    return res.status(404).json({ error: "We could not find a booking with that reference and phone number" });
+  }
+  const { status, checkIn, checkOut, guests, rooms } = booking;
+  res.set("Cache-Control", "no-store");
+  res.json({ reference, status, checkIn, checkOut, guests, rooms });
 }));
 
 app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
@@ -208,8 +313,9 @@ app.post("/api/contact", publicLimiter, wrap(async (req, res) => {
   if (message.length < 10) errors.push("Please write a message of at least 10 characters");
   if (errors.length) return res.status(400).json({ error: errors.join(". ") });
 
-  await Message.create({ name, email, phone, subject, message });
+  const saved = await Message.create({ name, email, phone, subject, message });
   res.status(201).json({ message: "Thank you! We will reply to you soon." });
+  notifyMessage(saved);
 }));
 
 app.post("/api/subscribe", publicLimiter, wrap(async (req, res) => {
@@ -269,11 +375,50 @@ app.get("/api/admin/bookings", requireAdmin, wrap(async (req, res) => {
   res.json(await Booking.find(filter).sort({ createdAt: -1 }).limit(300).lean());
 }));
 
+app.get("/api/admin/bookings.csv", requireAdmin, wrap(async (req, res) => {
+  const bookings = await Booking.find().sort({ createdAt: -1 }).lean();
+  res.set("Cache-Control", "no-store");
+  res.attachment(`bookings-${todayNepal()}.csv`).type("text/csv").send(
+    toCsv(
+      ["reference", "createdAt", "status", "name", "phone", "email", "checkIn", "checkOut", "guests", "rooms", "purpose", "message"],
+      bookings
+    )
+  );
+}));
+
+app.get("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
+  const settings = await Settings.findById("site").lean();
+  const saved = new Map((settings?.prices || []).map((p) => [p.key, p.price]));
+  res.json({
+    notice: settings?.notice || "",
+    items: priceKeys(SITE).map((item) => ({ ...item, price: saved.get(item.key) ?? item.price })),
+  });
+}));
+
+app.put("/api/admin/settings", requireAdmin, wrap(async (req, res) => {
+  const known = new Set(priceKeys(SITE).map((item) => item.key));
+  const input = Array.isArray(req.body?.prices) ? req.body.prices : [];
+  const prices = [];
+  for (const item of input) {
+    if (!known.has(item?.key) || item.price === null) continue;
+    if (typeof item.price !== "number" || !(item.price >= 0 && item.price <= 1000000)) {
+      return res.status(400).json({ error: "Prices must be numbers, zero or more" });
+    }
+    prices.push({ key: item.key, price: item.price });
+  }
+  await Settings.findByIdAndUpdate(
+    "site",
+    { $set: { notice: clean(req.body?.notice, 240), prices } },
+    { upsert: true, runValidators: true }
+  );
+  res.json({ ok: true });
+}));
+
 app.patch("/api/admin/bookings/:id", requireAdmin, wrap(async (req, res) => {
   const status = req.body?.status;
   if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
 
-  const updated = await Booking.findByIdAndUpdate(req.params.id, { status }, { new: true }).lean();
+  const updated = await Booking.findByIdAndUpdate(req.params.id, { status }, { returnDocument: "after" }).lean();
   if (!updated) return res.status(404).json({ error: "Booking not found" });
   res.json(updated);
 }));
@@ -287,7 +432,7 @@ app.get("/api/admin/messages", requireAdmin, wrap(async (req, res) => {
 app.patch("/api/admin/messages/:id", requireAdmin, wrap(async (req, res) => {
   if (typeof req.body?.read !== "boolean") return res.status(400).json({ error: "Invalid value" });
 
-  const updated = await Message.findByIdAndUpdate(req.params.id, { read: req.body.read }, { new: true }).lean();
+  const updated = await Message.findByIdAndUpdate(req.params.id, { read: req.body.read }, { returnDocument: "after" }).lean();
   if (!updated) return res.status(404).json({ error: "Message not found" });
   res.json(updated);
 }));
@@ -301,11 +446,8 @@ app.get("/api/admin/subscribers", requireAdmin, wrap(async (req, res) => {
 app.delete("/api/admin/subscribers/:id", requireAdmin, adminDelete(Subscriber, "Subscriber"));
 
 // ---------- Pages ----------
-app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "admin.html"));
-});
-
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
+app.use((req, res) => res.status(404).sendFile(path.join(DIST, "404.html")));
 
 // ---------- Error handler ----------
 app.use((err, req, res, next) => {
@@ -338,16 +480,32 @@ async function ensureAdmin() {
 }
 
 // ---------- Start ----------
-async function start() {
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log("Database connected");
-  await ensureAdmin();
-
-  const port = process.env.PORT || 3000;
-  app.listen(port, () => console.log(`Mansarovar Guest House running on port ${port}`));
+// The website opens at once. The database connects in the background, so a
+// slow or failed connection never takes the public pages down.
+async function connectDatabase() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
+      console.log("Database connected");
+      return await ensureAdmin();
+    } catch (err) {
+      const wait = Math.min(2 ** attempt, 60);
+      console.error(`Database connection failed (${err.message}). Next try in ${wait}s`);
+      await mongoose.disconnect().catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    }
+  }
 }
 
-start().catch((err) => {
-  console.error("Startup failed:", err.message);
-  process.exit(1);
+await build();
+const port = process.env.PORT || 3000;
+const server = app.listen(port, () => console.log(`Mansarovar Guest House running on port ${port}`));
+connectDatabase();
+
+// Finish open requests when Render restarts the service
+process.on("SIGTERM", () => {
+  server.close(async () => {
+    await mongoose.disconnect();
+    process.exit(0);
+  });
 });
