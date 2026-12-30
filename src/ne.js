@@ -31,8 +31,10 @@ const sentences = (site) => {
     [`Call ${site.phones[0]}, send a WhatsApp message or find Mansarovar Guest House in Chhedagad-12, Managhat, Jajarkot, Nepal.`, `मानसरोवर गेस्ट हाउसको सम्पर्क नम्बर ${site.phones[0]} र ${site.phones[1]} हो। ठेगाना छेडागाड, जाजरकोट हो। कोठाको उपलब्धता र मूल्य बुझ्न फोन वा WhatsApp गर्न सक्नुहुन्छ।`],
     [`<dt>Contact</dt><dd>${phones(" and ")}<br>${mail}`, `<dt>सम्पर्क</dt><dd>फोन: ${phones(", ")}<br>इमेल: ${mail}`],
     [">Open in Google Maps</a>. If", ">Google Maps मा स्थान हेर्नुहोस्</a>. If"],
+    // One sentence, with the name of the field in the middle of it
+    ["<span>Your name <small>shown with the review</small></span>", "<span><small>प्रतिक्रियासँगै</small> तपाईंको नाम <small>पनि देखाइनेछ।</small></span>"],
     // While there is no saved price, the row reads as one sentence. main.js puts the normal label back.
-    ['One room, per night <span data-room-price><span class="price">Ask us<', '<span data-rate-label>कोठाको प्रतिरातको भाडा बुझ्न</span> <span data-room-price><span class="price">सम्पर्क गर्नुहोस्<'],
+    ['One room, per night <span data-room-price><span class="price">Ask us<', '<span data-rate-label>प्रतिरातको कोठा भाडा बुझ्न</span> <span data-room-price><span class="price">सम्पर्क गर्नुहोस्<'],
     ["<span>Check-in</span>", "<span>आगमन मिति <small>(अङ्ग्रेजी मिति/ई.सं.)</small></span>"],
     ["<span>Start date</span>", "<span>सुरु हुने मिति <small>(अङ्ग्रेजी मिति/ई.सं.)</small></span>"],
     ['This is an enquiry, not a booking. We will call you to agree on the dates and price. See our <a href="/privacy/">privacy policy</a>.', 'यो फारम कार्यक्रमबारे प्रारम्भिक जानकारी लिनका लागि मात्र हो। यसबाट बुकिङ पक्का हुँदैन। मिति, कोठाको उपलब्धता र मूल्यबारे हामी फोनमा कुरा गर्नेछौँ। तपाईंले दिनुभएको विवरण कसरी प्रयोग हुन्छ भन्ने जानकारी <a href="/privacy/">गोपनीयता नीति</a>मा छ।'],
@@ -172,7 +174,7 @@ const TEXT = {
   "Groups, seminars and trainings | Mansarovar Guest House, Jajarkot": "समूह, सेमिनार र तालिम | मानसरोवर गेस्ट हाउस, जाजरकोट",
   "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and riverside meals in one place. Send your enquiry online.": "छेडागाड, जाजरकोटमा सेमिनार, तालिम, बैठक वा सामूहिक बसाइका लागि हल, कोठा र खानाको व्यवस्था एउटै ठाउँमा छ। कार्यक्रमको विवरण अनलाइन पठाउन सकिन्छ।",
   "Groups and seminars": "समूह तथा सेमिनार",
-  "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.": "हल, कोठा र खानाको व्यवस्था एउटै परिसरमा छ। कार्यक्रमको विवरण पठाउनुहोस्। थप कुरा बुझ्न हामी तपाईंलाई फोन गर्नेछौँ।",
+  "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.": "हल, कोठा र खानाको व्यवस्था एउटै परिसरमा छ। कार्यक्रमको विवरण पठाउनुहोस्। थप जानकारीका लागि हामी तपाईंलाई फोन गर्नेछौँ।",
   "Your plan": "कार्यक्रमको विवरण",
   "Type of group": "कार्यक्रमको प्रकार",
   "Training": "तालिम",
@@ -195,7 +197,7 @@ const TEXT = {
   "Campfires, river fishing and swimming beside Mansarovar Guest House in the village of Chhedagad-#, Jajarkot, Karnali Province.": "जाजरकोटको छेडागाड-# मा रहेको मानसरोवर गेस्ट हाउसमा बस्दा साँझ आगो ताप्न, नजिकैको नदीमा माछा मार्न र पौडी खेल्न सकिन्छ।",
   "Sunny days by the river, warm evenings around the fire.": "दिउँसो नदी किनारमा, साँझ आगोको वरिपरि।",
   "Campfire Nights": "आगो ताप्दै बिताउने साँझ",
-  "Share stories and laughter around a warm fire under the evening sky.": "साँझ परेपछि खुला आकाशमुनि आगो ताप्दै साथीभाइ र परिवारसँग गफगाफ गरेर समय बिताउन सकिन्छ।",
+  "Share stories and laughter around a warm fire under the evening sky.": "साँझ परेपछि खुला आकाशमुनि आगो ताप्दै परिवार र साथीभाइसँग गफगाफ गर्न सकिन्छ।",
   "River Fishing": "नदीमा माछा मार्ने",
   "Spend a relaxed day fishing in the river right beside us.": "गेस्ट हाउससँगैको नदीमा माछा मारेर फुर्सदको समय बिताउन सकिन्छ। जानुअघि नदीको अवस्था र स्थानीय नियमबारे हामीसँग बुझ्नुहोस्।",
   "River Swimming": "नदीमा पौडी खेल्ने",
@@ -240,7 +242,6 @@ const TEXT = {
   "How was your stay?": "तपाईंको बसाइ कस्तो रह्यो?",
   "Your stars": "मूल्याङ्कन",
   "Your name": "तपाईंको नाम",
-  "shown with the review": "प्रतिक्रियासँगै तपाईंको नाम पनि देखाइनेछ।",
   "Your review": "तपाईंको प्रतिक्रिया",
   "Send review": "प्रतिक्रिया पठाउनुहोस्",
 
