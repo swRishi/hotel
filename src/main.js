@@ -107,6 +107,7 @@ function showSaved({ currency, notice, roomPrice, menu, reviews }) {
   const rows = (items) => node("ul", "menu", ...items.map(row));
 
   $$("[data-room-price] .price").forEach((el) => { el.textContent = price(roomPrice); });
+  if (roomPrice != null) $$("[data-rate-label]").forEach((el) => { el.textContent = t("One room, per night"); });
   $("#homeMenu")?.replaceChildren(...menu[0].items.slice(0, 4).map(row));
   $("#fullMenu")?.replaceChildren(...menu.map((section) =>
     node("section", "menu-group", node("h2", "", t(section.category)), rows(section.items))));
@@ -183,7 +184,8 @@ function bookingSlip(b) {
     node("dl", "slip-facts", ...facts.map(([k, v]) => node("div", "", node("dt", "", t(k)), node("dd", "", String(v))))));
   if (step) {
     slip.append(node("ol", "slip-steps", ...["Request received", "We call you", "Stay confirmed"].map((label, i) => {
-      const li = node("li", i < step ? "is-done" : "", t(label));
+      // "भयो" means it has happened, so a step that is still to come goes without it
+      const li = node("li", i < step ? "is-done" : "", i < step ? t(label) : t(label).replace(/ भयो$/, ""));
       li.append(node("span", "sr", ` (${t(i < step ? "done" : "next")})`));
       return li;
     })));
