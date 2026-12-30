@@ -228,9 +228,42 @@ ${bookingBand(site)}`,
 <section class="section wrap split">
   <h2>Planning a meeting or training?</h2>
   <div class="prose"><p>Call ${phoneLinks(site)} with your date and the number of people. We can arrange rooms and meals for your group at the same time.</p>
-  <p><a class="more" href="/contact/">Send us a message</a></p></div>
+  <p><a class="more" href="/groups/">Send a group enquiry</a></p></div>
 </section>
 ${bookingBand(site)}`,
+    },
+    {
+      path: "/groups/",
+      title: "Groups, seminars and trainings | Mansarovar Guest House, Jajarkot",
+      description: "Plan a seminar, training, meeting or group stay in Chhedagad, Jajarkot. Hall, rooms and riverside meals in one place. Send your enquiry online.",
+      heading: "Groups and seminars",
+      body: `${pageHead("Groups and seminars", "Hall, rooms and fresh meals in one place, beside the river. Tell us your plan and we will call you.")}
+<div class="wrap book after-head">
+  <form id="groupForm" class="form" novalidate>
+    <fieldset><legend>Your plan</legend><div class="fields">
+      ${field("Type of group", `<select name="kind">${site.groups.kinds.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join("")}</select>`, { full: true })}
+      ${field("Start date", '<input name="date" type="date" required>', { full: true })}
+      ${field("Number of days", '<input name="days" type="number" inputmode="numeric" min="1" max="60" value="1" required>')}
+      ${field("Number of people", '<input name="people" type="number" inputmode="numeric" min="1" max="500" required>')}
+      <fieldset class="checks full"><legend>What do you need?</legend>${site.groups.needs.map((need, i) => `<label><input type="checkbox" name="need${i}" value="yes"><span>${esc(need)}</span></label>`).join("")}</fieldset>
+    </div></fieldset>
+    <fieldset><legend>Your details</legend><div class="fields">
+      ${field("Your name", '<input name="name" required maxlength="100" autocomplete="name">')}
+      ${field("Phone number", '<input name="phone" type="tel" required maxlength="20" autocomplete="tel">')}
+      ${field("Office or organisation", '<input name="organisation" maxlength="120" autocomplete="organization">', { hint: "optional", full: true })}
+      ${field("Notes", '<textarea name="message" rows="3" maxlength="1000"></textarea>', { hint: "optional", full: true })}
+    </div></fieldset>
+    ${hidden}
+    <button class="btn btn-main" type="submit">Send group enquiry</button>
+    <p class="result" role="status"></p>
+    <p class="fine">This is an enquiry, not a booking. We will call you to agree on the dates and price. See our <a href="/privacy/">privacy policy</a>.</p>
+  </form>
+  <aside class="book-side">
+    <h2>Good to know</h2>
+    <p>We have ${site.rooms.count} rooms with shared bathrooms, a hall for your programme and open riverside dining.</p>
+    <p>Prefer to talk? Call ${phoneLinks(site)}, or <a ${wa}>send a WhatsApp message</a>.</p>
+  </aside>
+</div>`,
     },
     {
       path: "/dining/",
@@ -379,7 +412,7 @@ ${bookingBand(site)}`,
       body: `${pageHead("Privacy policy", "What we collect through this website, and why.")}
 <div class="wrap narrow prose after-head">
 <h2>What we collect</h2>
-<p>When you request a booking: your name, phone number, dates, number of guests and rooms, reason for your visit, and your email and notes if you add them. When you send a message or subscribe: the details you type into that form.</p>
+<p>When you request a booking: your name, phone number, dates, number of guests and rooms, reason for your visit, and your email and notes if you add them. When you send a message or a group enquiry, or subscribe: the details you type into that form.</p>
 <h2>How we use it</h2>
 <p>We use it to answer you, arrange your stay and keep a record of bookings. If you subscribe, we use your email to send news and offers. We do not sell your information.</p>
 <h2>Where it is kept</h2>
