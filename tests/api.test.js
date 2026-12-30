@@ -99,7 +99,7 @@ test("admin can log in, manage bookings and download CSV", async () => {
 
 test("menu and prices saved by staff show on the website", async () => {
   const before = (await call("GET", "/api/site")).data;
-  assert.equal(before.menu[0].items[0].name, "Tea");
+  assert.equal(before.menu[0].items[0].name, "Veg Khana Set");
   const menu = [{ category: "खाना", items: [{ name: "Mutton <b>curry</b>", note: "", price: 450 }, { name: "दाल भात", note: "Set", price: null }] }];
   assert.equal((await admin("PUT", "/api/admin/settings", { notice: "Hello", roomPrice: 123, menu })).status, 200);
   const { data } = await call("GET", "/api/site");
