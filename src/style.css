@@ -21,7 +21,7 @@
   --radius: 4px;
 }
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding: 90px 0 80px; }
 body { font: 400 1.125rem/1.65 var(--sans); color: var(--ink); background: var(--ivory); }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--terracotta-dark); text-underline-offset: 3px; }

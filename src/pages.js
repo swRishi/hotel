@@ -372,6 +372,8 @@ ${bookingBand(site)}`,
 <p>Questions you type in the chat window may be answered by Google Gemini, an AI service. We remove phone numbers and email addresses first, and we do not save the chat. Google may keep and review the messages to improve its products, so please do not type private details. If you are in Europe, your messages are not sent to Google.</p>
 <h2>On your device</h2>
 <p>While you fill in the booking form, your browser keeps a temporary copy so you do not lose it if the connection drops. It is removed when the request is sent or you close the tab. This website has no advertising or tracking cookies.</p>
+<h2>How long we keep it</h2>
+<p>We keep booking records for as long as we need them to run the guest house and meet our tax and legal duties. We delete messages when they are no longer needed.</p>
 <h2>Seeing or removing your details</h2>
 <p>Call or message us on ${site.phones[0]} to see, correct or delete your information, or to stop our emails.</p>
 </div>`,
@@ -391,8 +393,31 @@ ${bookingBand(site)}`,
 <p>We do not take payment through this website, and we never ask for card or bank details in a form here.</p>
 <h2>Changes and cancellation</h2>
 <p>If your plans change, call or message us as early as you can with your booking reference. Ask us about any cancellation terms when we confirm your stay.</p>
+<h2>Complaints</h2>
+<p>See <a href="/business/">Business details</a> for how to reach the proprietor.</p>
+<h2>Law</h2>
+<p>These terms follow the laws of Nepal.</p>
 <h2>Your details</h2>
 <p>Please give a correct name and a phone number we can reach. We may not be able to hold a room if we cannot contact you.</p>
+</div>`,
+    },
+    {
+      path: "/business/",
+      title: "Business details and complaints | Mansarovar Guest House",
+      description: "Who runs Mansarovar Guest House, how to reach us, and how to make a complaint.",
+      heading: "Business details",
+      body: `${pageHead("Business details", "Who we are, and how to tell us if something is not right.")}
+<div class="wrap narrow after-head">
+<dl class="ledger">
+  <div><dt>Business</dt><dd>${esc(site.name)}</dd></div>
+  <div><dt>Proprietor</dt><dd>${esc(site.proprietor)}</dd></div>
+  ${site.registration ? `<div><dt>Registration</dt><dd>${esc(site.registration)}</dd></div>` : ""}
+  ${site.pan ? `<div><dt>PAN</dt><dd>${esc(site.pan)}</dd></div>` : ""}
+  <div><dt>Address</dt><dd>${esc(site.address)}</dd></div>
+  <div><dt>Contact</dt><dd>${phoneLinks(site)}<br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
+</dl>
+<div class="prose"><h2>Complaints</h2>
+<p>If something is not right, please tell us during your stay so we can fix it. You can also call us or write to <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> with your booking reference. The proprietor reads every complaint.</p></div>
 </div>`,
     },
     {
