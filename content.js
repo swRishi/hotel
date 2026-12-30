@@ -56,8 +56,8 @@ export const SITE = {
       text: "Peaceful rooms with clean shared bathrooms, lovely for families, groups and solo travellers.",
     },
     {
-      title: "Riverside Dining",
-      text: "Enjoy fresh food in our open dining space while the river flows by.",
+      title: "Indoor and Outdoor Dining",
+      text: "Eat in our indoor dining hall, or sit outside and enjoy a lovely view of the river with your meal.",
     },
     {
       title: "Seminar Hall",
