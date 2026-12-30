@@ -28,6 +28,8 @@ test("the booking form sends the same values in both languages", async () => {
 
 test("browser texts are translated, with numbers", async () => {
   assert.equal(t("2 nights"), "२ रात");
+  assert.match(t("We have 5 comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security."), /पाँचवटा/);
+  assert.match(t("We have 14 comfortable rooms with clean shared bathrooms, Wi-Fi and CCTV security."), /१४वटा/);
   assert.equal(niceDate("2027-01-03"), "३ जनवरी २०२७, आइतबार");
   assert.match(t("Please call 9868299553 for today's room price."), /9868299553/);
   assert.match(t("Please enter your name. Please enter a valid email address"), /नाम.*। .*इमेल/);
