@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+// New reviews wait until staff show them on the website
+export const REVIEW_STATUSES = ["waiting", "shown", "hidden"];
 export const BOOKING_STATUSES = [
   "pending",
   "confirmed",
@@ -96,6 +98,20 @@ const adminSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// _id is the booking's _id, so one stay can never have two reviews
+const reviewSchema = new mongoose.Schema(
+  {
+    _id: { type: mongoose.Schema.Types.ObjectId, required: true },
+    reference: { type: String, required: true },
+    name: { type: String, required: true, trim: true, maxlength: 60 },
+    stars: { type: Number, required: true, min: 1, max: 5 },
+    text: { type: String, required: true, trim: true, maxlength: 600 },
+    stayed: { type: String, required: true, match: DATE_RE },
+    status: { type: String, enum: REVIEW_STATUSES, default: "waiting", index: true },
+  },
+  { timestamps: true },
+);
+
 // One document (_id "site") holding what staff change from the admin panel
 const settingsSchema = new mongoose.Schema(
   {
@@ -127,6 +143,7 @@ const settingsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+export const Review = mongoose.model("Review", reviewSchema);
 export const Settings = mongoose.model("Settings", settingsSchema);
 export const Booking = mongoose.model("Booking", bookingSchema);
 export const Message = mongoose.model("Message", messageSchema);
